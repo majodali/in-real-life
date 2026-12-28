@@ -476,6 +476,12 @@ export class IrlStack extends cdk.Stack {
         adminUserPassword: true,
       },
       generateSecret: false,
+      // Members may write their email (required at sign-up) and nothing
+      // else. Left unset, Cognito lets a client write EVERY attribute,
+      // including custom:role, which the admin gate trusts. Any new
+      // attribute used for authorization must stay off this list.
+      writeAttributes: new cognito.ClientAttributes()
+        .withStandardAttributes({ email: true }),
       accessTokenValidity: cdk.Duration.hours(1),
       idTokenValidity: cdk.Duration.hours(1),
       refreshTokenValidity: cdk.Duration.days(30),

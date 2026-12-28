@@ -112,7 +112,9 @@ const role = claims['custom:role'];
 if (role !== 'admin') return reply(403, { error: 'admin only' });
 ```
 
-For the test stack, we promote a user to admin via `AdminUpdateUserAttributes` in the test setup helper. For the eventual workshop stack, the first admin is created manually via the AWS CLI; subsequent admins are promoted by an existing admin via a future endpoint.
+The gate is only as good as who can write the attribute. The user pool client's `writeAttributes` lists `email` alone, so a role is set only through Cognito's admin APIs, never by a member on their own account (`test/functional/role-attribute.test.mjs` holds this).
+
+For the test stack, the setup helper creates admin users with the role already set (`AdminCreateUser`). For the eventual workshop stack, the first admin is created manually via the AWS CLI; subsequent admins are promoted by an existing admin via a future endpoint.
 
 ## Out of scope
 
