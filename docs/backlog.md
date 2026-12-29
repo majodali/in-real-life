@@ -26,7 +26,7 @@ because production route tables exclude them by design.
 
 The order of work toward soft open. The entries stay in their groups.
 
-1. **Reporting and blocking** (Group 4) — `docs/plans/blocking-and-reporting.md` (draft)
+1. **Reporting and blocking** (Group 4) — `docs/plans/blocking-and-reporting.md` (active; the blocking prototype is built, reporting is next)
 2. **Workshop automation**: robot users v1 (Group 4) and carrying workshop proposals to production (Group 7) — `docs/plans/workshop-automation.md` (draft)
 3. **An operations console for deployments** — ops repo (OPS1 keeps deploys out of the product console)
 
@@ -123,7 +123,8 @@ Once profiles and events are real, decide who sees what.
 
 Trust & safety surface, internal admin/support tooling.
 
-- [ ] User blocks other users — distinct from "didn't enjoy meeting"
+- [ ] User blocks other users — distinct from "didn't enjoy meeting" — `stage: workshop`. **Prototype built 2026-12-29 for review**: block from an event page, the rendered world on every API surface (names, counts, full flag, suggestions, polls, debrief people, matching, the interview's event list), awareness / peace, itinerary alert, informed choice at a blocked organizer's event, list + unblock on the profile. Shipped shape, the four answers needing a ruling, and what is left: `protective-blocks.md` → Prototype. Production has neither the table nor the routes until advocate review (D52, revised)
+- [ ] **Rejoining after withdrawing fails with a server error** (found 2026-12-29, live on production) — a member who withdraws from an event cannot join it again, and someone who takes back a suggestion vote cannot vote again. Withdrawing deletes the state row, so the next command restarts at seq 1, which the immutable log already holds; the transaction is refused and the API answers 500. Poll votes follow the same pattern. Fix: carry the seq past the withdrawal, with a functional test for each
 - [ ] Selective visibility blocking (e.g. ex-spouses) — separate from blocks
 - [x] Conduct-concern surface v1 (D64 revision, 2026-07-24; activity register E2) — the gap the ops review found: a member's `conductConcern` quarantined preference signal correctly but the concern itself reached nobody. Shipped: `GET /admin/conduct-concerns` (open concerns oldest-first with reporter basics, event, and the conduct note — decrypted server-side under the reporter's key; missing key degrades to note-unavailable), `POST /admin/conduct-concerns/ack` (`ConductConcernAcknowledged`, admin as audited actor, projection stamps `conductAckAt` so the open filter drops it), the health probe's `safety.openConductConcerns` count (alarm input for the ops alarms stack), and the console's Safety panel — first card on the screen. The conduct note is the D64 data discipline's ONE named exception, this panel only. Acknowledgment = "a human has taken this up"; adjudication/blocks/reporting remain the items below
 - [x] Admin role is writable only through Cognito's admin APIs (found in the 2026-12-28 project review) — the user pool client now lists its `writeAttributes` (`email` only; `lib/irl-stack.ts`), with a functional test covering sign-up and signed-in updates (`test/functional/role-attribute.test.mjs`). Deployed to production and workshop 2026-12-28; both user pools checked by the founder afterwards, and no account held the admin role

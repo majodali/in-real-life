@@ -21,14 +21,14 @@
 import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { computeEffectiveState, simulatedNowIso } from '../lib/lifecycle-state.mjs';
 import { attendeeRef, rosterKeyFor } from './attendees.mjs';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 import { DEBRIEF_EXTRACTION_SYSTEM, DEBRIEF_EXTRACTION_SCHEMA } from './debrief-schema.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const AGAIN = new Set(['yes', 'maybe', 'no']);
 // Comfort-tier avoidance (D49/D61, docs/matching.md → Avoidance): a
 // deliberate, tucked-away act — never a rating. Soft de-weight only;
-// the safety tier is blocks (D50, Group 4), reached via conductConcern
-// routing until then.
+// the safety tier is blocks (D50, safety/), a separate act.
 const AVOID = new Set(['didnt-click', 'do-not-interact']);
 const TEXT_MAX = 1000;
 const SHORT_MAX = 200;
@@ -47,7 +47,7 @@ function trimmed(value, max) {
 }
 
 export function createSubmitDebriefHandler({
-  runner, client, eventsTable, interactionsTable, getOffset, llm, keyStore,
+  runner, client, eventsTable, interactionsTable, getOffset, llm, keyStore, blocks = NO_BLOCKS,
 }) {
   async function resolvePeople(people, eventId, selfUserId) {
     const rows = [];
@@ -65,7 +65,9 @@ export function createSubmitDebriefHandler({
     } while (lastKey);
 
     const rosterKey = await rosterKeyFor(keyStore, eventId);
-    const byRef = new Map(rows.map((r) => [attendeeRef(r.userId, rosterKey), r.userId]));
+    // Only people on the roster this member was shown can be named.
+    const visible = blocks.visibleRows(await blocks.worldFor(selfUserId), rows, eventId);
+    const byRef = new Map(visible.map((r) => [attendeeRef(r.userId, rosterKey), r.userId]));
 
     const resolved = [];
     for (const p of people) {

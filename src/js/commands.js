@@ -252,10 +252,33 @@ export function createCommands({
 
   // Per-click commandId — each press is a distinct user intent, and a
   // network retry within a single press reuses the local id naturally.
-  async function setEventInteraction({ eventId, level }) {
+  // ─── Protective blocks (docs/protective-blocks.md) ───
+  //
+  // A person is named by their roster ref on an event, or as its
+  // organizer. Fresh commandId per press; the server converges repeats.
+  async function listBlocks() {
+    return await api.get('/me/blocks');
+  }
+
+  async function blockPerson({ eventId, ref, organizer, mode }) {
+    return await api.post('/me/blocks', {
+      commandId: makeId(), eventId, mode, ...(organizer ? { organizer: true } : { ref }),
+    });
+  }
+
+  async function setBlockMode({ blockId, mode }) {
+    return await api.put(`/me/blocks/${encodeURIComponent(blockId)}`, { commandId: makeId(), mode });
+  }
+
+  async function liftBlock({ blockId }) {
+    return await api.delete(`/me/blocks/${encodeURIComponent(blockId)}`, { commandId: makeId() });
+  }
+
+  async function setEventInteraction({ eventId, level, seenByOrganizer }) {
     return await api.put(`/events/${encodeURIComponent(eventId)}/interaction`, {
       commandId: makeId(),
       level,
+      ...(seenByOrganizer ? { seenByOrganizer: true } : {}),
     });
   }
 
@@ -459,6 +482,10 @@ export function createCommands({
     getEventTypes,
     wishCloser,
     listAttendees,
+    listBlocks,
+    blockPerson,
+    setBlockMode,
+    liftBlock,
     reflectionTurn,
     completeReflection,
     setEventInteraction,

@@ -138,6 +138,14 @@ import {
   createRetractPollVoteHandler,
 } from './events/poll.mjs';
 import { ulid } from './lib/ulid.mjs';
+import { createBlocks, createEventGuard, NO_BLOCKS } from './safety/rendered-world.mjs';
+import { createBlockHandlers, createBlockWriter } from './safety/blocks.mjs';
+import {
+  projectUserBlockRecorded,
+  projectUserBlockLifted,
+  projectUserBlockModeChanged,
+  projectUserBlockSeenAtEvent,
+} from './safety/block-projections.mjs';
 
 const stage = process.env.STAGE || 'workshop';
 const mode = stage === 'prod' ? 'production' : 'workshop';
@@ -157,6 +165,7 @@ const tables = {
   pollsTable: process.env.POLLS_TABLE,
   pollVotesTable: process.env.POLL_VOTES_TABLE,
   configTable: process.env.CONFIG_TABLE,
+  blocksTable: process.env.BLOCKS_TABLE,
 };
 
 const getWorkshopOffset = createWorkshopOffsetLoader({
@@ -168,6 +177,13 @@ const keyStore = createKeyStore({
   client,
   keysTable: process.env.USER_KEYS_TABLE,
 });
+
+// Protective blocks (D50, D52): a prototype, off production until the
+// advocate review (docs/plans/blocking-and-reporting.md). Production has
+// neither the table nor the routes.
+const blocks = isWorkshop && tables.blocksTable
+  ? createBlocks({ client, ...tables })
+  : NO_BLOCKS;
 
 // LLM seam (D37): real Claude provider in production, deterministic stub in
 // workshop/test. The API key lives in Secrets Manager; fetched lazily on the
@@ -229,6 +245,10 @@ const projector = createProjector({
     UserModelCorrected: projectUserModelCorrected,
     EventWishRecorded: projectEventWishRecorded,
     RequiredAgreementVersionUpdated: projectRequiredAgreementVersionUpdated,
+    UserBlockRecorded: projectUserBlockRecorded,
+    UserBlockLifted: projectUserBlockLifted,
+    UserBlockModeChanged: projectUserBlockModeChanged,
+    UserBlockSeenAtEvent: projectUserBlockSeenAtEvent,
   },
   tables,
 });
@@ -267,6 +287,8 @@ const runner = createCommandRunner({
   tracer,
 });
 
+const writeBlock = createBlockWriter({ runner, client, usersTable: tables.usersTable });
+
 const registerHandler = createRegisterHandler({ runner });
 const profileHandler = createProfileHandler({ runner, client, usersTable: tables.usersTable });
 const updateProfileHandler = createUpdateProfileHandler({ runner, client, usersTable: tables.usersTable });
@@ -296,6 +318,7 @@ const exportHandler = createExportHandler({
   piiFieldsFor,
 });
 const deleteHandler = createDeleteHandler({
+  blocks,
   runner,
   client,
   usersTable: tables.usersTable,
@@ -321,6 +344,7 @@ const completeReflectionHandler = createCompleteReflectionHandler({
   llm,
 });
 const interviewTurnHandler = createInterviewTurnHandler({
+  blocks,
   client,
   usersTable: tables.usersTable,
   eventsTable: tables.eventsTable,
@@ -372,6 +396,7 @@ const notifyListHandler = createNotifyListHandler({
 });
 const proposeEventHandler = createProposeEventHandler({ runner, makeEventId: ulid, llm });
 const listAttendeesHandler = createListAttendeesHandler({
+  blocks,
   client,
   eventsTable: tables.eventsTable,
   interactionsTable: tables.interactionsTable,
@@ -397,6 +422,7 @@ const correctModelHandler = createCorrectModelHandler({
   runner, client, usersTable: tables.usersTable,
 });
 const listEventsHandler = createListEventsHandler({
+  blocks,
   client,
   eventsTable: tables.eventsTable,
   interactionsTable: tables.interactionsTable,
@@ -410,6 +436,8 @@ const eventWishHandler = createEventWishHandler({
   usersTable: tables.usersTable,
 });
 const setInteractionHandler = createSetInteractionHandler({
+  blocks,
+  writeBlock,
   runner, client,
   eventsTable: tables.eventsTable,
   interactionsTable: tables.interactionsTable,
@@ -421,6 +449,7 @@ const withdrawInteractionHandler = createWithdrawInteractionHandler({
   interactionsTable: tables.interactionsTable,
 });
 const submitDebriefHandler = createSubmitDebriefHandler({
+  blocks,
   runner, client,
   eventsTable: tables.eventsTable,
   interactionsTable: tables.interactionsTable,
@@ -432,6 +461,7 @@ const scheduleEventHandler = createScheduleEventHandler({
   runner, client, eventsTable: tables.eventsTable,
 });
 const cancelEventHandler = createCancelEventHandler({
+  blocks,
   runner, client, eventsTable: tables.eventsTable,
   getOffset: getWorkshopOffset,
 });
@@ -448,6 +478,7 @@ const makeSuggestionHandler = createMakeSuggestionHandler({
   getOffset: getWorkshopOffset,
 });
 const listSuggestionsHandler = createListSuggestionsHandler({
+  blocks,
   client,
   suggestionsTable: tables.suggestionsTable,
   suggestionVotesTable: tables.suggestionVotesTable,
@@ -477,6 +508,7 @@ const makePollHandler = createMakePollHandler({
   eventsTable: tables.eventsTable, pollsTable: tables.pollsTable,
 });
 const listPollsHandler = createListPollsHandler({
+  blocks,
   client,
   pollsTable: tables.pollsTable,
   pollVotesTable: tables.pollVotesTable,
@@ -497,6 +529,14 @@ const retractPollVoteHandler = createRetractPollVoteHandler({
 });
 
 const router = createRouter();
+
+// Every route about one event passes the guard (D52), by construction:
+// an event absent from the caller's world answers 404 like any other.
+const guardEvent = createEventGuard({ client, blocks, eventsTable: tables.eventsTable });
+const addRoute = router.add;
+router.add = (method, path, fn) => addRoute(
+  method, path, path.startsWith('/events/:eventId') ? guardEvent(fn) : fn,
+);
 
 router.add('GET', '/health', async () => ({
   statusCode: 200,
@@ -614,6 +654,22 @@ if (isWorkshop) {
   });
   router.add('GET', '/admin/seed', getSeedHandler);
   router.add('POST', '/admin/seed', postSeedHandler);
+}
+
+if (blocks.enabled) {
+  const blockHandlers = createBlockHandlers({
+    client,
+    blocks,
+    write: writeBlock,
+    makeId: ulid,
+    keyStore,
+    eventsTable: tables.eventsTable,
+    interactionsTable: tables.interactionsTable,
+  });
+  router.add('GET', '/me/blocks', blockHandlers.list);
+  router.add('POST', '/me/blocks', blockHandlers.record);
+  router.add('PUT', '/me/blocks/:blockId', blockHandlers.setMode);
+  router.add('DELETE', '/me/blocks/:blockId', blockHandlers.lift);
 }
 
 export const handler = router.dispatch;

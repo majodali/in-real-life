@@ -11,6 +11,7 @@
 
 import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { computeEffectiveState, CHANGE_OPEN_STATES, simulatedNowIso } from '../lib/lifecycle-state.mjs';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const TEXT_MAX = 200;
@@ -138,7 +139,7 @@ export function createMakeSuggestionHandler({
 // ─── GET /events/:id/suggestions ───
 
 export function createListSuggestionsHandler({
-  client, suggestionsTable, suggestionVotesTable,
+  client, suggestionsTable, suggestionVotesTable, blocks = NO_BLOCKS,
 }) {
   return async function handler(httpEvent) {
     const claims = httpEvent?.requestContext?.authorizer?.jwt?.claims;
@@ -183,7 +184,9 @@ export function createListSuggestionsHandler({
       return av < bv ? -1 : av > bv ? 1 : 0;
     });
 
-    const suggestions = items.map((s) => ({
+    const world = await blocks.worldFor(claims.sub);
+    const visible = await blocks.adjustSuggestions(world, items, eventId);
+    const suggestions = visible.map((s) => ({
       ...s,
       myVote: voteBySug.get(s.suggestionId) ?? null,
     }));

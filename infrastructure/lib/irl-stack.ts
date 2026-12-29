@@ -441,6 +441,17 @@ export class IrlStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
+    // Protective blocks (docs/protective-blocks.md): a prototype on the
+    // non-production stacks until the advocate review. Two mirrored rows
+    // per block; see lambda/api/safety/rendered-world.mjs.
+    const blocksTable = isWorkshop ? new dynamodb.Table(this, 'BlocksTable', {
+      tableName: `irl-blocks-${stage}`,
+      partitionKey: { name: 'userId', type: dynamodb.AttributeType.STRING },
+      sortKey: { name: 'sk', type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      removalPolicy: cdk.RemovalPolicy.DESTROY,
+    }) : undefined;
+
     // ==========================================
     // Per-stage: Cognito User Pool
     // ==========================================
@@ -521,6 +532,8 @@ export class IrlStack extends cdk.Stack {
       apiEnvironment.FEEDBACK_BUCKET = feedbackBucket.bucketName;
     }
 
+    if (blocksTable) apiEnvironment.BLOCKS_TABLE = blocksTable.tableName;
+
     const apiFn = new lambda.Function(this, 'ApiFn', {
       runtime: lambda.Runtime.NODEJS_20_X,
       handler: 'index.handler',
@@ -544,6 +557,7 @@ export class IrlStack extends cdk.Stack {
     eventsLogTable.grantReadWriteData(apiFn);
     commandsTable.grantReadWriteData(apiFn);
     userKeysTable.grantReadWriteData(apiFn);
+    blocksTable?.grantReadWriteData(apiFn);
     // Feed ranking v1 reads the derived user-model store (read-only — the
     // async projector remains its sole writer).
     userModelTable.grantReadData(apiFn);

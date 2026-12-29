@@ -60,3 +60,11 @@ test('returns a fresh array each call (callers can sort/mutate safely)', () => {
   a.push('mutated');
   assert.deepEqual(piiFieldsFor('UserRegistered'), ['email']);
 });
+
+test('who was blocked, and where the member chose to be seen, is never cleartext', () => {
+  for (const type of ['UserBlockRecorded', 'UserBlockModeChanged', 'UserBlockSeenAtEvent', 'UserBlockLifted']) {
+    assert.ok(piiFieldsFor(type).includes('blockedUserId'), type);
+  }
+  assert.ok(piiFieldsFor('UserBlockRecorded').includes('blockedName'));
+  assert.ok(piiFieldsFor('UserBlockSeenAtEvent').includes('eventId'));
+});
