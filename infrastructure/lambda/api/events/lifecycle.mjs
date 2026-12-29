@@ -12,6 +12,7 @@ import { validateCost, validateMaxAttendance } from './event-fields.mjs';
 import { normalizeShape } from './event-shape.mjs';
 import { isValidLocalityId } from '../lib/localities.mjs';
 import { isAssignableEventTypeId } from '../lib/event-types.mjs';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const REASON_MAX = 200;
@@ -93,7 +94,9 @@ export function createScheduleEventHandler({ runner, client, eventsTable }) {
   };
 }
 
-export function createCancelEventHandler({ runner, client, eventsTable, getOffset }) {
+export function createCancelEventHandler({
+  runner, client, eventsTable, getOffset, blocks = NO_BLOCKS,
+}) {
   return async function handler(httpEvent) {
     const ctx = await parseAndCheckOrganizer(httpEvent, client, eventsTable);
     if (ctx.error) return ctx.error;
@@ -125,6 +128,9 @@ export function createCancelEventHandler({ runner, client, eventsTable, getOffse
       data,
     }];
 
+    // The impact counts match the ones the organizer has been shown (D52).
+    const shown = await blocks.adjustEvent(await blocks.worldFor(ctx.claims.sub), row);
+
     // RSVP disposition: interaction rows are never rewritten — the
     // commitment historically existed, and "live commitment" is derived
     // (confirmed AND the event not cancelled/over) everywhere it matters.
@@ -139,8 +145,8 @@ export function createCancelEventHandler({ runner, client, eventsTable, getOffse
         eventId,
         lifecycleState: 'cancelled',
         affected: {
-          interested: row.interestCount ?? 0,
-          confirmed: row.confirmedCount ?? 0,
+          interested: shown.interestCount ?? 0,
+          confirmed: shown.confirmedCount ?? 0,
         },
       },
     });

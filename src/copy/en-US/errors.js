@@ -10,6 +10,7 @@ export default {
   'errors.eventGone': 'This event is no longer available.',
   'errors.retry': 'Someone changed this at the same moment. Try again.',
   'errors.eventFull': "This one's full. You can still say you're interested.",
+  'errors.blockedOrganizer': "This is organized by someone you've blocked. Go back and open it again before you confirm.",
   'errors.ideaConfirm': "Still an idea — set a time and place before confirming it's happening.",
   'errors.ideaInterest': 'Still an idea — say you’re interested until a time and place are set.',
   'errors.eventMovedOn': 'This event has moved on since you opened it. Go back and open it again to see where it stands.',

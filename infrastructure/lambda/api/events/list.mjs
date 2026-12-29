@@ -10,6 +10,7 @@ import { computeEffectiveState } from '../lib/lifecycle-state.mjs';
 import { eventsOverlap } from './overlap.mjs';
 import { isFull } from './event-fields.mjs';
 import { COMMUNITY, localityForPostalCode } from '../lib/localities.mjs';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -23,12 +24,13 @@ function reply(statusCode, body) {
 
 export function createListEventsHandler({
   client, eventsTable, interactionsTable, usersTable, getOffset, recommender,
+  blocks = NO_BLOCKS,
 }) {
   return async function handler(event) {
     const claims = event?.requestContext?.authorizer?.jwt?.claims;
     if (!claims || !claims.sub) return reply(401, { error: 'unauthorized' });
 
-    const items = [];
+    let items = [];
     let ExclusiveStartKey;
     do {
       const out = await client.send(new ScanCommand({
@@ -38,6 +40,12 @@ export function createListEventsHandler({
       items.push(...(out.Items ?? []));
       ExclusiveStartKey = out.LastEvaluatedKey;
     } while (ExclusiveStartKey);
+
+    // The rendered-world rule (D52): counts, the full flag, conflicts and
+    // ranking below all work from the rows this member may see.
+    const world = await blocks.worldFor(claims.sub);
+    const presence = await blocks.presenceOf(world);
+    items = await blocks.adjustEvents(world, items.filter((e) => !world.hidesEvent(e)), presence);
 
     // Pull the caller's interactions in one query (partitioned by userId).
     // Lets us merge per-event myLevel + myDebrief without an N+1 lookup.
@@ -87,6 +95,8 @@ export function createListEventsHandler({
       };
     });
 
+    for (const e of events) annotateForBlocker(e, world, presence);
+
     // Double-confirmation conflicts, computed at read time so edits that
     // create (or dissolve) an overlap after the fact are always caught.
     // Interest overlaps are deliberately not flagged — browsing options is
@@ -121,7 +131,7 @@ export function createListEventsHandler({
     if (recommender) {
       try {
         recommendations = await recommender.recommend({
-          userId: claims.sub, events, nowIso, homeLocalityId,
+          userId: claims.sub, events, nowIso, homeLocalityId, world, presence,
         });
       } catch (err) {
         console.log(JSON.stringify({
@@ -135,6 +145,31 @@ export function createListEventsHandler({
       homeLocalityId,
     });
   };
+}
+
+// What a member who blocked someone sees on their own feed (D52), and
+// nobody else ever does:
+//   organizedByBlocked — before they commit to that person's event
+//   seenByOrganizer    — they chose to be visible to that organizer here
+//   blockedGoing       — the itinerary alert: names of people they
+//                        blocked who are confirmed on an event they are
+//                        ALREADY confirmed to. Never in peace mode, and
+//                        never on any other event.
+function annotateForBlocker(e, world, presence) {
+  if (world.blocked.size === 0) return;
+  const organizer = world.blocked.get(e.organizerId);
+  if (organizer) {
+    e.organizedByBlocked = true;
+    if (organizer.seenAt.has(e.eventId)) e.seenByOrganizer = true;
+    if (organizer.mode === 'peace') e.organizerName = null;
+  }
+  if (e.myLevel !== 'confirmed' || e.effectiveState === 'cancelled' || e.effectiveState === 'over') return;
+  const going = [...world.blocked]
+    .filter(([id, block]) => block.mode === 'awareness'
+      && !world.hides(id, e.eventId)
+      && presence.get(id)?.some((r) => r.eventId === e.eventId && r.level === 'confirmed'))
+    .map(([, block]) => block.name);
+  if (going.length) e.blockedGoing = going;
 }
 
 // Re-exported for backward compatibility; the canonical definition now lives

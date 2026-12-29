@@ -19,12 +19,13 @@ import event from './event.js';
 import propose from './propose.js';
 import edit from './edit.js';
 import profile from './profile.js';
+import block from './block.js';
 import menu from './menu.js';
 import taglines from './taglines.js';
 
 export const SURFACES = {
   site, landing, terms, taglines,
-  common, errors, auth, interview, onboarding, feed, event, propose, edit, profile, menu,
+  common, errors, auth, interview, onboarding, feed, event, propose, edit, profile, block, menu,
 };
 
 export default {

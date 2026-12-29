@@ -642,3 +642,16 @@ test('submitDebrief omits absent optional fields and carries conduct flags', asy
   assert.equal('again' in body, false);
   assert.equal('people' in body, false);
 });
+
+// ─── Protective blocks ───
+
+test('blockPerson names a person by roster ref, or as the organizer — never a user id', async () => {
+  api.post = spy(async () => ({}));
+  await commands.blockPerson({ eventId: 'e1', ref: 'abcd', mode: 'awareness' });
+  await commands.blockPerson({ eventId: 'e1', organizer: true, mode: 'peace' });
+  const [first, second] = api.post.calls.map(([, body]) => body);
+  assert.equal(api.post.calls[0][0], '/me/blocks');
+  assert.deepEqual({ ...first, commandId: undefined }, { commandId: undefined, eventId: 'e1', mode: 'awareness', ref: 'abcd' });
+  assert.deepEqual({ ...second, commandId: undefined }, { commandId: undefined, eventId: 'e1', mode: 'peace', organizer: true });
+  assert.notEqual(first.commandId, second.commandId);
+});

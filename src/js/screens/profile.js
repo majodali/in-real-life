@@ -19,6 +19,8 @@ import {
 } from './model-handlers.js';
 import { renderEllipsisButton, bindEllipsis } from '../components/ellipsis-menu.js';
 import { t, attr, text } from '../copy.js';
+import { WORKSHOP_MODE } from '../config.js';
+import { loadBlockList } from './block-sheet.js';
 
 export function renderProfile() {
   const user = store.getActiveUser();
@@ -84,6 +86,20 @@ export function renderProfile() {
         </button>
         <div class="model-panel" id="modelPanel" hidden></div>
       </div>
+
+      ${WORKSHOP_MODE ? `
+      <div class="profile-section">
+        <button class="profile-tellmore-btn" id="blocksBtn" aria-expanded="false">
+          <span class="tellmore-icon">\u{1F6E1}\uFE0F</span>
+          <span class="tellmore-text">
+            <strong>${t('block.list.title')}</strong>
+            <small>${t('block.list.sub')}</small>
+          </span>
+          <span class="persona-arrow" id="blocksArrow">↓</span>
+        </button>
+        <div class="model-panel" id="blocksPanel" hidden></div>
+      </div>
+      ` : ''}
 
       <div class="profile-section">
         <button class="profile-tellmore-btn" id="exportBtn">
@@ -224,6 +240,17 @@ export function renderProfile() {
     modelPanel.hidden = !opening;
     document.getElementById('modelArrow').textContent = opening ? '↑' : '↓';
     if (opening) await loadModelPanel(modelPanel);
+  });
+
+  // People you've blocked (prototype, workshop only)
+  document.getElementById('blocksBtn')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    const panel = document.getElementById('blocksPanel');
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    btn.setAttribute('aria-expanded', String(opening));
+    document.getElementById('blocksArrow').textContent = opening ? '↑' : '↓';
+    if (opening) await loadBlockList(panel);
   });
 
   // Download my data

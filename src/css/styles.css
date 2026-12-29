@@ -2154,6 +2154,8 @@ html.lp .lp-doc-list li::before {
   display: flex; flex-direction: column; gap: 14px;
 }
 
+.model-panel[hidden] { display: none; }
+
 .model-note { font-size: 12px; color: var(--soft); line-height: 1.5; }
 
 .model-dim { display: flex; flex-direction: column; gap: 6px; }
@@ -2755,3 +2757,41 @@ html.lp .lp-doc-list li::before {
   .theme-chip { bottom: 20px; left: 20px; }
   html.lp .theme-chip { bottom: 20px; }
 }
+
+/* ─── Protective blocks (prototype): the sheet and the profile list ─── */
+
+.block-open {
+  background: none; border: none; padding: 12px 0; min-height: 44px;
+  font: inherit; font-size: 12.5px; color: var(--earth);
+  text-align: left; text-decoration: underline; cursor: pointer;
+}
+
+.block-sheet {
+  border: none; margin: auto auto 0; width: 100%; max-width: 480px;
+  max-height: 88dvh; overflow-y: auto;
+  background: var(--cream); color: var(--text);
+  border-radius: 20px 20px 0 0; padding: 24px 20px 32px;
+}
+.block-sheet::backdrop { background: rgba(0,0,0,0.4); }
+.block-sheet > button { width: 100%; min-height: 44px; margin-top: 8px; }
+.block-sheet > button + .block-sub { margin-top: 16px; }
+.block-sheet h2:focus { outline: none; }
+
+.block-sub { font-size: 13.5px; line-height: 1.55; margin: 0 0 12px; }
+.block-error { color: var(--rust); font-size: 13.5px; margin: 8px 0 0; }
+
+.block-person {
+  background: var(--surface); color: var(--text);
+  border: 1.5px solid var(--warm); border-radius: 12px;
+  padding: 10px 14px; font: inherit; font-size: 15px;
+  text-align: left; cursor: pointer;
+}
+
+.block-modes { border: none; padding: 0; margin: 4px 0 8px; }
+.block-modes legend { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
+.block-mode { display: flex; gap: 10px; padding: 8px 0; min-height: 44px; cursor: pointer; }
+.block-mode input { margin-top: 3px; flex-shrink: 0; }
+.block-mode strong { display: block; font-size: 13.5px; font-weight: 600; }
+.block-mode small { display: block; font-size: 12.5px; line-height: 1.5; color: var(--earth); }
+
+.block-entry + .block-entry { border-top: 1px solid var(--warm); padding-top: 14px; }

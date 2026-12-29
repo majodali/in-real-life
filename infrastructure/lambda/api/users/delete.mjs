@@ -26,6 +26,7 @@
 
 import { GetCommand } from '@aws-sdk/lib-dynamodb';
 import { AdminDeleteUserCommand } from '@aws-sdk/client-cognito-identity-provider';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -37,7 +38,7 @@ function reply(statusCode, body) {
   };
 }
 
-export function createDeleteHandler({ runner, client, usersTable, keyStore, cognito, userPoolId }) {
+export function createDeleteHandler({ runner, client, usersTable, keyStore, cognito, userPoolId, blocks = NO_BLOCKS }) {
   return async function handler(event) {
     const claims = event?.requestContext?.authorizer?.jwt?.claims;
     if (!claims || !claims.sub) return reply(401, { error: 'unauthorized' });
@@ -87,6 +88,7 @@ export function createDeleteHandler({ runner, client, usersTable, keyStore, cogn
 
     // Step 2 — point of no return for PII.
     await keyStore.deleteKey(aggregateId);
+    await blocks.purgeMember(userId);
 
     // Step 2b — audit record of the shred (D42). Carries no PII (the key it
     // records the destruction of is gone). seq + 2: UserDeleted took seq + 1.
