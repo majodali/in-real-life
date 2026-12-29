@@ -22,6 +22,14 @@ defaults carry an explicit `stage:` marker — notably workshop-only
 surfaces (seed catalog, persona flows), which are `stage: workshop`
 because production route tables exclude them by design.
 
+### Next up (founder, 2026-12-29)
+
+The order of work toward soft open. The entries stay in their groups.
+
+1. **Reporting and blocking** (Group 4) — `docs/plans/blocking-and-reporting.md` (draft)
+2. **Workshop automation**: robot users v1 (Group 4) and carrying workshop proposals to production (Group 7) — `docs/plans/workshop-automation.md` (draft)
+3. **An operations console for deployments** — ops repo (OPS1 keeps deploys out of the product console)
+
 ### Done so far (prototype against localStorage) — `stage: workshop` (dev/prototype surfaces, superseded by the API-backed screens where noted)
 
 - [x] Card-based AI interview engine (scripted, no real Claude yet)
@@ -119,6 +127,7 @@ Trust & safety surface, internal admin/support tooling.
 - [x] Conduct-concern surface v1 (D64 revision, 2026-07-24; activity register E2) — the gap the ops review found: a member's `conductConcern` quarantined preference signal correctly but the concern itself reached nobody. Shipped: `GET /admin/conduct-concerns` (open concerns oldest-first with reporter basics, event, and the conduct note — decrypted server-side under the reporter's key; missing key degrades to note-unavailable), `POST /admin/conduct-concerns/ack` (`ConductConcernAcknowledged`, admin as audited actor, projection stamps `conductAckAt` so the open filter drops it), the health probe's `safety.openConductConcerns` count (alarm input for the ops alarms stack), and the console's Safety panel — first card on the screen. The conduct note is the D64 data discipline's ONE named exception, this panel only. Acknowledgment = "a human has taken this up"; adjudication/blocks/reporting remain the items below
 - [x] Admin role is writable only through Cognito's admin APIs (found in the 2026-12-28 project review) — the user pool client now lists its `writeAttributes` (`email` only; `lib/irl-stack.ts`), with a functional test covering sign-up and signed-in updates (`test/functional/role-attribute.test.mjs`). Deployed to production and workshop 2026-12-28; both user pools checked by the founder afterwards, and no account held the admin role
 - [ ] Reporting mechanism for inappropriate behavior at events
+- [ ] Account deletion reaches the events a member organized — deletion shreds the member's own log entries, but the events they proposed keep their name and wording. `lambda/api/lib/pii-registry.mjs` names this as due before real users sign up; it was never in this backlog (found 2026-12-29). Needs a decision on what other attendees still see
 - [ ] Mutual blocks UX — event visibility, attendee counts
 - [ ] Internal user contributor rating — trustworthy, positive contributor; private, used for group composition
 - [ ] Locality register store + management tool (D62 follow-up) — the register ships as an in-code strawman (`lib/localities.mjs`), held as-is by founder decision until real issues or advisor/workshop feedback move it; when it moves, it needs a data store (multi-community operation, non-developer curators, edits without deploys) and a view/update/manage surface — naturally part of the admin UI below. Watch inputs: reach correction rates + the effort-is-personal signals (`localities-and-constraints.md` §2b)
