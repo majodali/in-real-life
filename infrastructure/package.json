@@ -11,7 +11,7 @@
     "test:all": "find lambda/api scripts test/helpers test/functional -name '*.test.mjs' -print0 | xargs -0 node --test"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.170.0",
+    "aws-cdk-lib": "^2.258.0",
     "constructs": "^10.4.2"
   },
   "devDependencies": {
@@ -22,7 +22,7 @@
     "@aws-sdk/client-secrets-manager": "^3.1085.0",
     "@aws-sdk/client-sqs": "^3.1088.0",
     "@aws-sdk/lib-dynamodb": "^3.700.0",
-    "aws-cdk": "^2.170.0",
+    "aws-cdk": "^2.1126.0",
     "aws-sdk-client-mock": "^4.1.0",
     "typescript": "^5.0.0",
     "@aws-sdk/util-dynamodb": "^3.700.0"
