@@ -21,6 +21,7 @@ import {
   FALLBACK_CARD,
   FALLBACK_CLOSING,
 } from './interview-prompt.mjs';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const MAX_GROUNDING_EVENTS = 6;
@@ -68,8 +69,9 @@ function formatTranscriptBlock(transcript) {
     + transcript.map((t) => `${t.role}: ${t.text}`).join('\n');
 }
 
-export function createInterviewTurnHandler({ client, usersTable, eventsTable, llm, getOffset }) {
-  async function upcomingEvents() {
+export function createInterviewTurnHandler({ client, usersTable, eventsTable, llm, getOffset, blocks = NO_BLOCKS }) {
+  async function upcomingEvents(userId) {
+    const world = await blocks.worldFor(userId);
     const items = [];
     let ExclusiveStartKey;
     do {
@@ -85,6 +87,7 @@ export function createInterviewTurnHandler({ client, usersTable, eventsTable, ll
     const nowIso = new Date(Date.now() + offset).toISOString();
 
     return items
+      .filter((e) => !world.hidesEvent(e))
       .filter((e) => {
         const state = computeEffectiveState(e, nowIso);
         return state !== 'cancelled' && state !== 'over' && state !== 'in-progress'
@@ -134,7 +137,7 @@ export function createInterviewTurnHandler({ client, usersTable, eventsTable, ll
       return reply(409, { error: 'onboarding already completed' });
     }
 
-    const events = await upcomingEvents();
+    const events = await upcomingEvents(claims.sub);
     const request = {
       task: 'onboarding-turn',
       system: INTERVIEWER_SYSTEM_PROMPT,

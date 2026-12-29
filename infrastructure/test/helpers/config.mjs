@@ -51,6 +51,7 @@ export async function loadTestConfig() {
       config: `irl-config-${stage}`,
       userKeys: `irl-user-keys-${stage}`,
       userModel: `irl-user-model-${stage}`,
+      blocks: `irl-blocks-${stage}`,
     },
   };
 

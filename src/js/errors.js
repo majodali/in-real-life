@@ -40,6 +40,7 @@ export const API_ERRORS = [
   [404, /^event not found$/, 'errors.eventGone'],
   [409, /^(concurrent update, retry|profile update conflict)$/, 'errors.retry'],
   [409, /^event is full/, 'errors.eventFull'],
+  [409, /^organized by someone you blocked$/, 'errors.blockedOrganizer'],
   [409, /^still an idea — set a time and place/, 'errors.ideaConfirm'],
   [409, /^still an idea — register interest/, 'errors.ideaInterest'],
   [409, /^(event is |event was cancelled|suggestions are closed|polls only apply)/, 'errors.eventMovedOn'],

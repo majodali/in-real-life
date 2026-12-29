@@ -1,6 +1,6 @@
 # Blocking and reporting
 
-Status: draft
+Status: active
 
 Outcome under development: a member can report a person or a meetup at
 any time and reach a human, and can block someone so that the blocked
@@ -18,15 +18,14 @@ Started 2026-12-29 at the founder's direction; needed before soft open.
   panel, where the one action is to acknowledge it.
 - "Rather not cross paths" exists as a soft matching signal (D49). It
   hides nothing.
-- No block exists. The roster is unfiltered by design until one does
-  (`lambda/api/events/attendees.mjs`).
+- The block exists as a prototype on workshop and test stacks
+  (`protective-blocks.md` → Prototype). Production has none of it.
 
-## Open question on order
+## Order
 
-D52 plans advocate validation **before build**. This plan proposes to
-build on workshop while that review is arranged, and to keep blocking
-off production until the review is done. That revises D52's timing, so
-it needs the founder's ruling. Reporting (chunk 1) does not wait on it.
+Founder, 2026-12-29: build a basic blocking prototype for review first.
+Advocate review gates production, not the build (D52, revised).
+Reporting (chunk 1) does not wait on either.
 
 ## Chunks
 
@@ -47,24 +46,26 @@ Proposed boundaries; the founder sets them (W-001).
 
 Gate: the founder files a report on workshop, is alerted, and closes it.
 
-### Chunk 2 — the block, on every surface the API serves
+### Chunk 2 — the block, on every surface the API serves (prototype built)
 
 - `UserBlockRecorded` / `UserBlockLifted`, PII-registered, never expiring.
 - One shared filter applied wherever a member is named or counted: the
   roster and its counts, the event list's counts and full flag,
   suggestions, polls, the debrief people step, and matching (a hard
   exclusion; the pair's affinity goes to zero).
-- Names on those surfaces come from the member's profile on the server,
-  and no response carries another member's user id.
+- Still to do: names on those surfaces come from the member's profile
+  on the server, and no response carries another member's user id.
 - A test walks every route as the blocked person and fails if the
   blocker appears, so a new route cannot forget the filter.
 
 Gate: the founder drives two workshop personas, one blocking the other.
 
-### Chunk 3 — the member's side of a block
+### Chunk 3 — the member's side of a block (basic version built)
 
 - The naming fork, awareness or peace mode, the itinerary alert, the
   informed choice at a blocked organizer's event, and lifting a block.
+- Built: everything above but the naming fork, offered from the event
+  page and the profile.
 - Offered from the roster, the debrief conduct door and the safety page,
   with the honest limits stated at capture.
 

@@ -2,7 +2,7 @@
 
 The safety tier's mechanism, resolving open-risks #23. The principles were fixed in D50 (hard, instant, proof-free, silent, presence-shielding, above everything including the floor); this note designs how they hold on every surface. Shaped by repeated advocate feedback: stalking and domestic-abuse victims need real protection — legal instruments alone are not enough, and a victim's activity and whereabouts must never be disclosed to their abuser.
 
-**This design is planned for advocate validation before build** — the open questions at the end are the agenda for that conversation.
+**Advocate review comes before production** — the open questions at the end are the agenda for that conversation. D52 first planned it before any build; the founder revised that on 2026-12-29, so that reviewers have something working to react to. The prototype runs on workshop and test stacks only (→ Prototype).
 
 ## The rendered-world rule (the core mechanism)
 
@@ -102,12 +102,26 @@ Capture-time honesty (the same commitment as D49's, held tighter): what the bloc
 - **Social leakage.** Mutual acquaintances talk; a shared crew noticing her "disappearance" may infer. Indistinguishable-from-leaving is the ceiling of what software can promise.
 - **Co-presence collapses the fiction.** Once they share a room, an attentive blocked person can infer the block exists — absence from his surfaces, adjusted counts vs. heads in the room. Bounded to the block's *existence*, never her *plans*; disclosed at capture, not pretended away.
 
+## Prototype (2026-12-29)
+
+What is built, for review: blocking a person from an event page, the rendered world on every API surface, awareness and peace mode, the itinerary alert, the informed choice at a blocked organizer's event, and the member's own list with unblock. `lambda/api/safety/rendered-world.mjs` decides who is absent; every handler asks it. `test/functional/blocks.test.mjs` reads the route table and walks every member read as the blocked person, so a new route fails the suite until it is covered.
+
+The build met four cases this note did not settle. The prototype picks an answer so they can be seen working; **each needs a ruling**:
+
+1. **An event the blocker organizes is absent for the blocked person**, and its routes answer as if it did not exist. Showing it would give away exactly where and when to find them. The cost: if he had already joined, it vanishes from his plans, which he may notice.
+2. **"Full" follows the counts he sees.** Refusing him a place on an event that reads one short would reveal her. So he is let in, and an event can go over its limit by one for each hidden member.
+3. **The shield outlives the blocker's account.** When she deletes it, her list and names go; a bare pair of ids stays, because her first name can still stand on past rosters.
+4. **The block routes skip the terms gate**, so a pending agreement change never stands between a member and a block.
+
+Not built yet: the naming fork (comfort-tier avoidance can still only be recorded in a debrief), the block offered at the debrief's conduct door, the safety page, the free-yield rule, and the pattern watch. Known gaps: an event that reached its minimum with her counted is confirmed while his count reads one short; and names on events are the ones sent when joining, not checked against the profile.
+
 ## Not a hypothesis
 
 Block hardness and the rendered-world rule carry **no kill criteria** (D50). This mechanism evolves only through advocate-informed review and the governance process — evidence here is testimony and incident review, never A/B outcomes on people's safety.
 
 ## Open questions (the advocate agenda)
 
+- **The four prototype answers above**, the first most of all, and the wording of the sheet (`src/copy/en-US/block.js`).
 - **Awareness vs. peace as the default** — awareness-default is our read of "surprise is the danger"; validate with advocates.
 - **The itinerary alert** — included in v1 as the single narrow notification (own confirmed events only); validate its scope, wording, and peace-mode behaviour with advocates. Anything broader stays excluded pending their guidance.
 - **Block discovery as an escalation risk** — co-presence can reveal the block exists; is there handling advocates would add for the moment of discovery?

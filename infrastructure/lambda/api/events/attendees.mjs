@@ -7,13 +7,13 @@
 // interaction rows and never exposes userIds — the caller's own entry is
 // marked `me` instead.
 //
-// D52 touchpoint: when protective blocks are built, this roster must pass
-// through the rendered-world rule (a blocked person's roster view renders
-// the world without the blocker; counts adjusted to match). Pre-launch,
-// with blocks unbuilt, the unfiltered roster is acceptable.
+// The roster passes through the rendered-world rule (D52,
+// safety/rendered-world.mjs): a blocked person never sees the member who
+// blocked them here.
 
 import { createHmac } from 'node:crypto';
 import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
@@ -42,7 +42,9 @@ function reply(statusCode, body) {
   };
 }
 
-export function createListAttendeesHandler({ client, eventsTable, interactionsTable, keyStore }) {
+export function createListAttendeesHandler({
+  client, eventsTable, interactionsTable, keyStore, blocks = NO_BLOCKS,
+}) {
   return async function handler(event) {
     const claims = event?.requestContext?.authorizer?.jwt?.claims;
     if (!claims || !claims.sub) return reply(401, { error: 'unauthorized' });
@@ -70,6 +72,8 @@ export function createListAttendeesHandler({ client, eventsTable, interactionsTa
       lastKey = out.LastEvaluatedKey;
     } while (lastKey);
 
+    const world = await blocks.worldFor(claims.sub);
+    const visible = blocks.visibleRows(world, rows, eventId);
     const rosterKey = await rosterKeyFor(keyStore, eventId);
     const entry = (row) => ({
       ref: attendeeRef(row.userId, rosterKey),
@@ -78,8 +82,8 @@ export function createListAttendeesHandler({ client, eventsTable, interactionsTa
     });
     const byName = (a, b) => a.name.localeCompare(b.name);
 
-    const confirmed = rows.filter((r) => r.level === 'confirmed').map(entry).sort(byName);
-    const interested = rows.filter((r) => r.level === 'interested').map(entry).sort(byName);
+    const confirmed = visible.filter((r) => r.level === 'confirmed').map(entry).sort(byName);
+    const interested = visible.filter((r) => r.level === 'interested').map(entry).sort(byName);
 
     return reply(200, { eventId, confirmed, interested });
   };

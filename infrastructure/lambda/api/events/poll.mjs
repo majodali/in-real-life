@@ -2,6 +2,7 @@
 // See poll.test.mjs for the spec.
 
 import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const QUESTION_MAX = 200;
@@ -123,7 +124,7 @@ export function createMakePollHandler({
 // ─── GET /events/:id/polls ───
 
 export function createListPollsHandler({
-  client, pollsTable, pollVotesTable,
+  client, pollsTable, pollVotesTable, blocks = NO_BLOCKS,
 }) {
   return async function handler(httpEvent) {
     const claims = httpEvent?.requestContext?.authorizer?.jwt?.claims;
@@ -166,7 +167,9 @@ export function createListPollsHandler({
       return av < bv ? -1 : av > bv ? 1 : 0;
     });
 
-    const polls = items.map((p) => ({
+    const world = await blocks.worldFor(claims.sub);
+    const visible = await blocks.adjustPolls(world, items, eventId);
+    const polls = visible.map((p) => ({
       ...p,
       myVote: voteByPoll.get(p.pollId) ?? null,
     }));

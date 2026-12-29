@@ -6,6 +6,7 @@
 // layer they relied on are no longer used here; the prototype #detail and
 // #debrief routes still work standalone for now until slice 8 retires them.
 
+import { blockBadgeKey } from './block-handlers.js';
 import * as store from '../store.js';
 import { navigate, showToast } from '../app.js';
 import { getAltSelection } from '../alternatives.js';
@@ -136,6 +137,9 @@ function renderCard(event) {
     ? `<span class="card-mylevel mylevel-cancelled-on-me">${t('feed.card.cancelledOnMe')}</span>`
     : '';
 
+  const blockKey = blockBadgeKey(event);
+  const blockBadge = blockKey ? `<span class="card-mylevel mylevel-conflict">${t(blockKey)}</span>` : '';
+
   const bodyHtml = `
     <div class="card-body">
       <div class="card-meta">
@@ -147,8 +151,8 @@ function renderCard(event) {
         <span>\u{1F4C5} ${escapeHtml(when)}</span>
         <span>\u{1F4CD} ${escapeHtml(event.location ?? text('feed.card.placeTbd'))}</span>
       </div>
-      <div class="card-organizer">${t(event.source === 'external' ? 'feed.card.listedBy' : 'feed.card.by', { name: event.organizerName })}</div>
-      ${myLevelBadge}${conflictBadge}${fullBadge}${cancelledOnMe}
+      <div class="card-organizer">${t(event.source === 'external' ? 'feed.card.listedBy' : 'feed.card.by', { name: event.organizerName ?? text('block.organizer.hiddenName') })}</div>
+      ${myLevelBadge}${conflictBadge}${fullBadge}${cancelledOnMe}${blockBadge}
     </div>
   `;
 
