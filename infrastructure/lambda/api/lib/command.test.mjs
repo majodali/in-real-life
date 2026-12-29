@@ -21,6 +21,7 @@ import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
 import {
   DynamoDBDocumentClient,
   GetCommand,
+  QueryCommand,
   TransactWriteCommand,
 } from '@aws-sdk/lib-dynamodb';
 import { decodeTime } from './ulid.mjs';
@@ -624,4 +625,17 @@ test('piiKeyIdFor routes interaction-event PII to the member\'s user# key', asyn
   const [item] = loggedEventItems();
   assert.match(item.data.reflection, /^v1:/, 'reflection encrypted');
   assert.equal(item.data.attended, true, 'non-PII stays cleartext');
+});
+
+// ─── lastSeq ───
+
+test('lastSeq: reads the newest log record, strongly consistent; 0 for a new aggregate', async () => {
+  ddbMock.on(QueryCommand).resolvesOnce({ Items: [{ seq: 7 }] }).resolvesOnce({ Items: [] });
+  assert.equal(await runner.lastSeq('interaction#u#e'), 7);
+  assert.equal(await runner.lastSeq('interaction#u#new'), 0);
+  const { input } = ddbMock.commandCalls(QueryCommand)[0].args[0];
+  assert.equal(input.TableName, EVENTS_LOG_TABLE);
+  assert.equal(input.ScanIndexForward, false);
+  assert.equal(input.Limit, 1);
+  assert.equal(input.ConsistentRead, true);
 });

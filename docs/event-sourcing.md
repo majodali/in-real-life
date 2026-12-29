@@ -64,6 +64,8 @@ The current `seq` for an aggregate lives on its state row (`irl-users`, `irl-eve
 
 For the *first* event on a new aggregate (e.g. `UserRegistered`), the state row doesn't exist yet — the transaction conditions on `attribute_not_exists(userId)` for the state row insert, and the event row uses `seq = 1`. Subsequent commands condition on `seq = expected` on the state row.
 
+**When a state row goes away and the member comes back.** Withdrawing from an event, or taking back a suggestion or poll vote, deletes the state row; the log keeps the history. So a missing row does not mean a new aggregate. The set-interaction and vote handlers then ask the log for the last `seq` (`runner.lastSeq`, a strongly consistent read of one record) and continue from it. Any later projection that deletes a row needs the same.
+
 Concurrent writes to the same aggregate: only one `TransactWriteItems` succeeds; the other gets `ConditionalCheckFailedException` and can retry (which now reads the new seq).
 
 ## Idempotency

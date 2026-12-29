@@ -83,6 +83,7 @@ beforeEach(() => {
   makeId = spy(() => `sug-${++nextId}`);
   runner = {
     runCommand: spy(async ({ result }) => ({ cached: false, events: [], result })),
+    lastSeq: spy(async () => 0),
   };
 });
 
@@ -427,4 +428,16 @@ test('retract: emits SuggestionVoteRetracted with previous level', async () => {
   assert.equal(ev.eventType, 'SuggestionVoteRetracted');
   assert.equal(ev.data.previous, 'object');
   assert.equal(ev.seq, 2);
+});
+
+test('vote: voting again after a retraction continues the seq from the log', async () => {
+  runner.lastSeq = spy(async () => 2);
+  const res = await makeVoteHandler()(makeEvent({
+    claims: otherClaims,
+    pathParams: { eventId: 'evt-1', suggestionId: 'sug-1' },
+    body: { commandId: 'c', vote: 'support' },
+  }));
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(runner.lastSeq.calls, [['suggestion-vote#sug-1#other-1']]);
+  assert.equal(runner.runCommand.calls[0][0].events[0].seq, 3);
 });

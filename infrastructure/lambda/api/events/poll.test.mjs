@@ -64,6 +64,7 @@ beforeEach(() => {
   };
   runner = {
     runCommand: spy(async ({ result }) => ({ cached: false, events: [], result })),
+    lastSeq: spy(async () => 0),
   };
 });
 
@@ -341,3 +342,15 @@ function validCreateBody() {
     options: ['Jun 6', 'Jun 13', 'Jun 20'],
   };
 }
+
+test('vote: voting again after a retraction continues the seq from the log', async () => {
+  runner.lastSeq = spy(async () => 2);
+  const res = await voteHandler()(makeEvent({
+    claims: otherClaims,
+    pathParams: { eventId: 'evt-1', pollId: 'poll-1' },
+    body: { commandId: 'c', optionId: 'opt-a' },
+  }));
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(runner.lastSeq.calls, [['poll-vote#poll-1#other-1']]);
+  assert.equal(runner.runCommand.calls[0][0].events[0].seq, 3);
+});

@@ -51,10 +51,13 @@ async function readSuggestionRow(client, suggestionsTable, eventId, suggestionId
   return out.Item || null;
 }
 
+// Strongly consistent: right after stepping back, a stale row would
+// turn coming back into a silent no-op.
 async function readVoteRow(client, votesTable, userId, suggestionId) {
   const out = await client.send(new GetCommand({
     TableName: votesTable,
     Key: { userId, suggestionId },
+    ConsistentRead: true,
   }));
   return out.Item || null;
 }
@@ -352,12 +355,13 @@ export function createVoteSuggestionHandler({
     const userId = claims.sub;
     const voteRow = await readVoteRow(client, suggestionVotesTable, userId, suggestionId);
     const previous = voteRow?.vote ?? null;
-    const previousSeq = voteRow?.seq ?? 0;
 
     if (previous === vote) {
       return reply(200, { suggestionId, vote, noop: true });
     }
 
+    const aggregateId = `suggestion-vote#${suggestionId}#${userId}`;
+    const previousSeq = voteRow?.seq ?? await runner.lastSeq(aggregateId);
     const events = [{
       eventType: 'SuggestionVoteExpressed',
       version: 1,
@@ -374,7 +378,7 @@ export function createVoteSuggestionHandler({
 
     const out = await runner.runCommand({
       commandId,
-      aggregateId: `suggestion-vote#${suggestionId}#${userId}`,
+      aggregateId,
       actorId: `user#${userId}`,
       events,
       result: { suggestionId, vote },

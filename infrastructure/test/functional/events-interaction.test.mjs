@@ -145,6 +145,19 @@ test('full interaction lifecycle: interest → confirm → withdraw', async () =
   assert.equal(row.myLevel, null);
 });
 
+test('withdraw, then join again, twice over', async () => {
+  const eventId = await proposeEvent(organizer.idToken);
+  for (let round = 0; round < 2; round += 1) {
+    assert.equal((await setInteraction(other.idToken, eventId, 'confirmed')).status, 201);
+    assert.equal((await withdrawInteraction(other.idToken, eventId)).status, 201);
+  }
+  assert.equal((await setInteraction(other.idToken, eventId, 'interested')).status, 201);
+  const row = await readEvent(other.idToken, eventId);
+  assert.equal(row.confirmedCount, 0);
+  assert.equal(row.interestCount, 1);
+  assert.equal(row.myLevel, 'interested');
+});
+
 test('PUT same level twice: second is a 200 no-op', async () => {
   const eventId = await proposeEvent(organizer.idToken);
   const r1 = await setInteraction(other.idToken, eventId, 'interested');
