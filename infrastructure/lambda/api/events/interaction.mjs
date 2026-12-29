@@ -28,10 +28,13 @@ async function readEventRow(client, eventsTable, eventId) {
   return out.Item || null;
 }
 
+// Strongly consistent: right after stepping back, a stale row would
+// turn coming back into a silent no-op.
 async function readInteractionRow(client, interactionsTable, userId, eventId) {
   const out = await client.send(new GetCommand({
     TableName: interactionsTable,
     Key: { userId, eventId },
+    ConsistentRead: true,
   }));
   return out.Item || null;
 }
@@ -145,7 +148,6 @@ export function createSetInteractionHandler({
     const userId = claims.sub;
     const interactionRow = await readInteractionRow(client, interactionsTable, userId, eventId);
     const previousLevel = interactionRow?.level ?? null;
-    const previousSeq = interactionRow?.seq ?? 0;
 
     // Already at requested level → no-op (idempotent without writing).
     if (previousLevel === level) {
@@ -185,6 +187,8 @@ export function createSetInteractionHandler({
       });
     }
 
+    const aggregateId = `interaction#${userId}#${eventId}`;
+    const previousSeq = interactionRow?.seq ?? await runner.lastSeq(aggregateId);
     const eventType = level === 'confirmed' ? 'AttendanceConfirmed' : 'InterestExpressed';
     const events = [{
       eventType,
@@ -201,7 +205,7 @@ export function createSetInteractionHandler({
     const result = { eventId, level };
     const out = await runner.runCommand({
       commandId,
-      aggregateId: `interaction#${userId}#${eventId}`,
+      aggregateId,
       actorId: `user#${userId}`,
       events,
       result,

@@ -153,6 +153,23 @@ test('end-to-end: make → list → vote → flip vote → see counts', async ()
   assert.equal(body.suggestions[0].myVote, 'object');
 });
 
+test('take a vote back, then vote again', async () => {
+  const eventId = await proposeEvent(organizer.idToken);
+  const { suggestionId } = await (await makeSuggestion(other.idToken, eventId, 'Bring a thermos')).json();
+  assert.equal((await vote(organizer.idToken, eventId, suggestionId, 'support')).status, 201);
+  const retract = await fetch(`${config.apiUrl}/events/${eventId}/suggestions/${suggestionId}/vote`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${organizer.idToken}` },
+    body: JSON.stringify({ commandId: randomUUID() }),
+  });
+  assert.equal(retract.status, 201);
+  assert.equal((await vote(organizer.idToken, eventId, suggestionId, 'object')).status, 201);
+  const body = await listSuggestions(organizer.idToken, eventId);
+  assert.equal(body.suggestions[0].supportCount, 0);
+  assert.equal(body.suggestions[0].objectCount, 1);
+  assert.equal(body.suggestions[0].myVote, 'object');
+});
+
 test('organizer responds to a suggestion', async () => {
   const eventId = await proposeEvent(organizer.idToken);
   const r = await makeSuggestion(other.idToken, eventId, 'Is this kid-friendly?');

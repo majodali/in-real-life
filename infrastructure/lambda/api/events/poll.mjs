@@ -30,9 +30,11 @@ async function readPollRow(client, pollsTable, eventId, pollId) {
   return out.Item || null;
 }
 
+// Strongly consistent: right after stepping back, a stale row would
+// turn coming back into a silent no-op.
 async function readVoteRow(client, votesTable, userId, pollId) {
   const out = await client.send(new GetCommand({
-    TableName: votesTable, Key: { userId, pollId },
+    TableName: votesTable, Key: { userId, pollId }, ConsistentRead: true,
   }));
   return out.Item || null;
 }
@@ -274,13 +276,14 @@ export function createCastPollVoteHandler({
     const userId = claims.sub;
     const voteRow = await readVoteRow(client, pollVotesTable, userId, pollId);
     const previousOptionId = voteRow?.optionId ?? null;
-    const previousSeq = voteRow?.seq ?? 0;
 
     if (previousOptionId === optionId) {
       return reply(200, { pollId, optionId, noop: true });
     }
 
     const userName = claims.email ? claims.email.split('@')[0] : 'someone';
+    const aggregateId = `poll-vote#${pollId}#${userId}`;
+    const previousSeq = voteRow?.seq ?? await runner.lastSeq(aggregateId);
     const events = [{
       eventType: 'PollVoteCast',
       version: 1,
@@ -290,7 +293,7 @@ export function createCastPollVoteHandler({
 
     const out = await runner.runCommand({
       commandId,
-      aggregateId: `poll-vote#${pollId}#${userId}`,
+      aggregateId,
       actorId: `user#${userId}`,
       events,
       result: { pollId, optionId },

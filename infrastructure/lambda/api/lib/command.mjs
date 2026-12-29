@@ -11,7 +11,7 @@
 // and the invocation's traceId is stamped on each event record so the
 // log line, the trace, and the log rows all correlate.
 
-import { GetCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
+import { GetCommand, QueryCommand, TransactWriteCommand } from '@aws-sdk/lib-dynamodb';
 import { ulid } from './ulid.mjs';
 import { encryptPii } from './crypto-shred.mjs';
 
@@ -45,6 +45,23 @@ export function createCommandRunner({
     tracer,
   };
   return {
+    // The last seq an aggregate reached, 0 if it never had an event. For
+    // aggregates whose state row is deleted when the member steps back
+    // (withdrawing, retracting a vote): the log keeps their history, so
+    // the next event has to continue it, not restart at 1.
+    lastSeq: async (aggregateId) => {
+      const out = await client.send(new QueryCommand({
+        TableName: eventsLogTable,
+        KeyConditionExpression: 'aggregateId = :a',
+        ExpressionAttributeValues: { ':a': aggregateId },
+        ProjectionExpression: '#seq',
+        ExpressionAttributeNames: { '#seq': 'seq' },
+        ScanIndexForward: false,
+        Limit: 1,
+        ConsistentRead: true,
+      }));
+      return out.Items?.[0]?.seq ?? 0;
+    },
     runCommand: async (input) => {
       const startedAt = Date.now();
       const line = {

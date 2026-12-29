@@ -226,4 +226,11 @@ test('retract vote: removes the vote and decrements tallies', async () => {
   assert.equal(body.polls[0].totalVotes, 0);
   assert.equal(body.polls[0].tallies[opt.id], 0);
   assert.equal(body.polls[0].myVote, null);
+
+  // And can vote again afterwards.
+  const again = await vote(other.idToken, eventId, pollId, opt.id);
+  assert.equal(again.status, 201);
+  body = await listPolls(other.idToken, eventId);
+  assert.equal(body.polls[0].totalVotes, 1);
+  assert.equal(body.polls[0].myVote, opt.id);
 });

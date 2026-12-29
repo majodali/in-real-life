@@ -53,6 +53,7 @@ beforeEach(() => {
   };
   runner = {
     runCommand: spy(async ({ result }) => ({ cached: false, events: [], result })),
+    lastSeq: spy(async () => 0),
   };
   handler = createSetInteractionHandler({
     runner, client,
@@ -454,4 +455,14 @@ test('capacity is informational for external events — confirm succeeds while "
     claims: validClaims, body: { commandId: 'cmd-1', level: 'confirmed' },
   }));
   assert.equal(res.statusCode, 201);
+});
+
+test('PUT: rejoining after a withdrawal continues the seq from the log', async () => {
+  runner.lastSeq = spy(async () => 2); // confirmed, then withdrew: no row left
+  const res = await handler(makeEvent({ claims: validClaims, body: validBody }));
+  assert.equal(res.statusCode, 201);
+  assert.deepEqual(runner.lastSeq.calls, [['interaction#user-a#evt-1']]);
+  const [{ events }] = runner.runCommand.calls[0];
+  assert.equal(events[0].seq, 3);
+  assert.equal(events[0].data.previousLevel, null);
 });
