@@ -24,6 +24,9 @@ import { loadLocalities, localityLine, bandBetween } from '../localities.js';
 import { t, attr, text, date } from '../copy.js';
 import { errorText } from '../errors.js';
 import { lifecycleLabel } from '../lifecycle-labels.js';
+import { WORKSHOP_MODE } from '../config.js';
+import { openBlockSheet, askOrganizerChoice } from './block-sheet.js';
+import { blockNoteKey, needsOrganizerChoice } from './block-handlers.js';
 
 export async function renderEventDetail(eventId) {
   const container = document.getElementById('screen-event');
@@ -146,7 +149,7 @@ export async function renderEventDetail(eventId) {
         ` : ''}
         <div class="event-fact">
           <span class="event-fact-label">${t(event.source === 'external' ? 'event.fact.listedBy' : 'event.fact.organizer')}</span>
-          <span class="event-fact-value">${escapeHtml(event.organizerName)}</span>
+          <span class="event-fact-value">${event.organizerName == null ? t('block.organizer.hiddenName') : escapeHtml(event.organizerName)}</span>
         </div>
         ${event.minimumAttendance > 3 ? `
         <div class="event-fact">
@@ -167,6 +170,8 @@ export async function renderEventDetail(eventId) {
         <span class="event-count">${t('event.count.confirmed', bold(event.confirmedCount ?? 0))}</span>
       </div>
       <div class="event-roster" id="eventRoster"></div>
+      ${WORKSHOP_MODE ? `<button type="button" class="block-open" id="blockOpen">${t('block.open')}</button>` : ''}
+      ${renderBlockNote(event)}
 
       ${showInteractionButtons ? `
         <div class="event-actions" id="eventActions">
@@ -192,6 +197,11 @@ export async function renderEventDetail(eventId) {
   `;
 
   loadRoster(event);
+  // Protective blocks: a prototype, on workshop until the advocate
+  // review (docs/plans/blocking-and-reporting.md).
+  document.getElementById('blockOpen')?.addEventListener('click', () => openBlockSheet({
+    event, iAmOrganizer, onBlocked: () => renderEventDetail(eventId),
+  }));
   if (event.myDebrief) bindReflection(container, event);
 
   // Locality affordances (D62): the exceptions layer + the wish capture.
@@ -224,7 +234,7 @@ export async function renderEventDetail(eventId) {
   });
 
   if (showInteractionButtons) {
-    bindInteractionButtons(container, event.eventId, event.myLevel);
+    bindInteractionButtons(container, event);
   }
   if (iAmOrganizer) {
     bindOrganizerControls(container, event);
@@ -657,6 +667,14 @@ function renderRoster({ confirmed = [], interested = [] }, event) {
   return going + curious;
 }
 
+// What this member's own blocks mean for this event (D52): the itinerary
+// alert, or that the organizer is someone they blocked.
+function renderBlockNote(event) {
+  const key = blockNoteKey(event);
+  if (!key) return '';
+  return `<div class="event-conflict-note">${t(key, { names: (event.blockedGoing ?? []).join(', ') })}</div>`;
+}
+
 // For a member who had committed to an event that then died: acknowledge
 // it plainly. Their interaction row is untouched (history, not a live
 // commitment); withdrawing stays available but is never required.
@@ -782,12 +800,15 @@ function renderOrganizerControls(event) {
   `;
 }
 
-function bindInteractionButtons(container, eventId, currentLevel) {
+function bindInteractionButtons(container, event) {
+  const { eventId, myLevel: currentLevel } = event;
   const actions = container.querySelector('#eventActions');
   if (!actions) return;
   actions.querySelectorAll('[data-action]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const desired = btn.dataset.action;
+      const asks = needsOrganizerChoice(event, desired);
+      if (asks && !await askOrganizerChoice()) return;
       const originalText = btn.textContent;
       btn.disabled = true;
       btn.textContent = text('common.saving');
@@ -796,6 +817,7 @@ function bindInteractionButtons(container, eventId, currentLevel) {
           desired,
           currentLevel,
           eventId,
+          seenByOrganizer: asks,
           commands,
           showToast,
           onSuccess: () => {

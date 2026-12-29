@@ -13,6 +13,7 @@ export async function handleInteraction({
   desired,
   currentLevel,
   eventId,
+  seenByOrganizer,
   commands,
   showToast,
   onSuccess,
@@ -32,7 +33,9 @@ export async function handleInteraction({
     if (desired === 'withdraw') {
       result = await commands.withdrawEventInteraction({ eventId });
     } else {
-      result = await commands.setEventInteraction({ eventId, level: desired });
+      result = await commands.setEventInteraction({
+        eventId, level: desired, ...(seenByOrganizer ? { seenByOrganizer } : {}),
+      });
     }
     onSuccess?.(result);
     // Double-confirmation heads-up (backlog: overlapping RSVPs). The

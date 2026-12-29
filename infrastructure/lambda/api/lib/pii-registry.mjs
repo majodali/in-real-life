@@ -38,6 +38,12 @@ const PII_FIELDS = {
   // onto the state row, no content).
   ReflectionRecorded: ['transcript', 'deltas', 'processFeedback', 'organizerFeedback'],
   UserModelCorrected: ['correction'],
+  // Protective blocks (D52): among the most sensitive facts IRL holds.
+  // Who was blocked, how, and where the member chose to be seen.
+  UserBlockRecorded: ['blockedUserId', 'blockedName', 'mode'],
+  UserBlockModeChanged: ['blockedUserId', 'mode'],
+  UserBlockSeenAtEvent: ['blockedUserId', 'eventId'],
+  UserBlockLifted: ['blockedUserId'],
   // UserKeyShredded is intentionally absent: it's the post-shred audit
   // record and must carry no PII (its aggregate's key no longer exists).
 };

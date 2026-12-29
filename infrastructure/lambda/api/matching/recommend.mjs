@@ -4,8 +4,9 @@
 // Given the caller's annotated feed rows, it:
 //   1. filters to the feasible candidate set (hard constraints are the
 //      only gate — joinable state, not full, not already committed, no
-//      schedule overlap with a live confirmed commitment; protective
-//      blocks apply here when they land, D50),
+//      schedule overlap with a live confirmed commitment, and for a member
+//      who blocked someone, no event that person is going to or running,
+//      D50),
 //   2. loads the member's interests + doors + affinity edges + tap stats
 //      from the user-model store (decrypted under their key; a shredded
 //      or un-onboarded member simply ranks on exploration noise alone),
@@ -153,18 +154,34 @@ export function createRecommender({
   // and myLevel (events/list.mjs). nowIso: simulated now.
   // homeLocalityId: the caller's verified locality (list.mjs resolves it
   // from the user row; absent → community home).
-  async function recommend({ userId, events, nowIso, homeLocalityId }) {
+  // world + presence: the member's protective blocks (safety/
+  // rendered-world.mjs). Two effects, deliberately different by side:
+  //   - either side: the pair's signals are zero, whatever the history;
+  //   - the member who blocked: never actively placed with the blocked.
+  // The blocked person's candidates are NOT filtered, because a gap in
+  // their suggestions would point at the other's plans (D50).
+  async function recommend({
+    userId, events, nowIso, homeLocalityId, world, presence,
+  }) {
+    const pair = world?.pair ?? new Set();
+    const avoidEvents = new Set([...(world?.blocked.keys() ?? [])]
+      .flatMap((id) => (presence?.get(id) ?? []).map((r) => r.eventId)));
     const myCommitted = events.filter((e) => e.myLevel === 'confirmed'
       && e.effectiveState !== 'cancelled' && e.effectiveState !== 'over');
     const candidates = events.filter((e) => JOINABLE.has(e.effectiveState)
       && !e.full
       && e.myLevel !== 'confirmed'
+      && !avoidEvents.has(e.eventId)
+      && !world?.blocked.has(e.organizerId)
       && !myCommitted.some((c) => eventsOverlap(e, c)));
     if (candidates.length === 0) return [];
 
+    const model = await loadModel(userId);
     const {
-      interests, doors, envelope, constraints, outcomes, affinities, crews, stats,
-    } = await loadModel(userId);
+      interests, doors, envelope, constraints, outcomes, stats,
+    } = model;
+    const affinities = model.affinities.filter((a) => !pair.has(a?.otherUserId));
+    const crews = model.crews.filter((c) => !(c?.members ?? []).some((m) => pair.has(m)));
 
     // Known-face comfort (spec v5) needs presence too: for a
     // needs-known-face member, a familiar face is a FIT input.

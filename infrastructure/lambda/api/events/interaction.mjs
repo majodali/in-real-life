@@ -10,6 +10,7 @@ import { GetCommand, QueryCommand } from '@aws-sdk/lib-dynamodb';
 import { computeEffectiveState, simulatedNowIso, CHANGE_OPEN_STATES } from '../lib/lifecycle-state.mjs';
 import { eventsOverlap } from './overlap.mjs';
 import { isFull } from './event-fields.mjs';
+import { NO_BLOCKS } from '../safety/rendered-world.mjs';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 const VALID_LEVELS = new Set(['interested', 'confirmed']);
@@ -51,7 +52,7 @@ function userNameFor(claims, override) {
 // rides on the response as a heads-up, and co-located or deliberate
 // doubles are legitimate (the member decides, never the system).
 async function findConfirmedOverlaps({
-  client, interactionsTable, eventsTable, userId, targetEventId, targetRow, nowIso,
+  client, interactionsTable, eventsTable, userId, targetEventId, targetRow, nowIso, world,
 }) {
   const confirmed = [];
   let lastKey;
@@ -73,7 +74,7 @@ async function findConfirmedOverlaps({
   const conflicts = [];
   for (const otherId of confirmed) {
     const other = await readEventRow(client, eventsTable, otherId);
-    if (!other) continue;
+    if (!other || world.hidesEvent(other)) continue;
     // A spot on a cancelled event is no longer a real commitment.
     if (computeEffectiveState(other, nowIso) === 'cancelled') continue;
     if (eventsOverlap(targetRow, other)) {
@@ -90,6 +91,7 @@ async function findConfirmedOverlaps({
 
 export function createSetInteractionHandler({
   runner, client, eventsTable, interactionsTable, getOffset,
+  blocks = NO_BLOCKS, writeBlock,
 }) {
   return async function handler(httpEvent) {
     const claims = httpEvent?.requestContext?.authorizer?.jwt?.claims;
@@ -134,7 +136,12 @@ export function createSetInteractionHandler({
     // waitlists if they ever land.
     // …and informational-only for external events (D53): the venue's
     // limits aren't IRL's to enforce.
-    if (level === 'confirmed' && eventRow.source !== 'external' && isFull(eventRow)) {
+    // Judged on the counts this member is shown (D52): "full" on an event
+    // that reads one short would reveal someone they must not see. The
+    // cost is one extra person, at most, per hidden member.
+    const world = await blocks.worldFor(claims.sub);
+    if (level === 'confirmed' && eventRow.source !== 'external'
+      && isFull(await blocks.adjustEvent(world, eventRow))) {
       return reply(409, { error: 'event is full — you can still register interest' });
     }
 
@@ -145,6 +152,23 @@ export function createSetInteractionHandler({
     // Already at requested level → no-op (idempotent without writing).
     if (previousLevel === level) {
       return reply(200, { eventId, level, noop: true });
+    }
+
+    // The blocked-organizer case (D52): an organizer can't run an event
+    // with a hidden guest, so confirming needs an informed yes. It makes
+    // the member visible to that organizer, on this event only.
+    const organizerBlock = world.blocked.get(eventRow.organizerId);
+    if (level === 'confirmed' && organizerBlock && !organizerBlock.seenAt.has(eventId)) {
+      if (body.seenByOrganizer !== true) {
+        return reply(409, { error: 'organized by someone you blocked' });
+      }
+      await writeBlock({
+        userId,
+        commandId: `${commandId}-seen`,
+        eventType: 'UserBlockSeenAtEvent',
+        data: { blockId: organizerBlock.blockId, blockedUserId: eventRow.organizerId, eventId },
+        result: { ok: true },
+      });
     }
 
     // Overlap heads-up (never a gate): computed before the command so the
@@ -159,6 +183,7 @@ export function createSetInteractionHandler({
         targetEventId: eventId,
         targetRow: eventRow,
         nowIso: simulatedNowIso(offsetMs),
+        world,
       });
     }
 

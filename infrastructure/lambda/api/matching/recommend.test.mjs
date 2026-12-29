@@ -549,3 +549,43 @@ test('crew-mates beyond the affinity edge limit still register a gathering', asy
   const out = await recommender(tunables).recommend({ userId: 'me', events, nowIso: NOW });
   assert.deepEqual(out, ['e-gathering', 'e-plain']);
 });
+
+// ─── Protective blocks (D50, D52) ───
+
+const worldOf = ({ blocked = [], blockedBy = [] }) => ({
+  blocked: new Map(blocked.map((id) => [id, { mode: 'awareness' }])),
+  blockedBy: new Map(blockedBy.map((id) => [id, {}])),
+  pair: new Set([...blocked, ...blockedBy]),
+});
+
+test('the blocker is never placed with the blocked: not where they are going, not what they organize', async () => {
+  const out = await recommender().recommend({
+    userId: 'me',
+    events: [evt('e-there'), evt('e-theirs', { organizerId: 'max' }), evt('e-clear')],
+    nowIso: NOW,
+    world: worldOf({ blocked: ['max'] }),
+    presence: new Map([['max', [{ eventId: 'e-there', level: 'interested' }]]]),
+  });
+  assert.deepEqual(out, ['e-clear']);
+});
+
+test('the blocked person keeps every suggestion — a gap would point at the blocker\'s plans', async () => {
+  const out = await recommender().recommend({
+    userId: 'me',
+    events: [evt('e-there'), evt('e-clear')],
+    nowIso: NOW,
+    world: worldOf({ blockedBy: ['bea'] }),
+    presence: new Map([['bea', [{ eventId: 'e-there', level: 'confirmed' }]]]),
+  });
+  assert.deepEqual([...out].sort(), ['e-clear', 'e-there']);
+});
+
+test('a block zeroes the pair\'s affinity on either side: a past "see again" moves nothing', async () => {
+  modelRows = [modelRow('affinity#bea', { otherUserId: 'bea', seeAgain: 3, met: 3 })];
+  interactionsByUser = { bea: [{ eventId: 'e-z', level: 'confirmed' }] };
+  const run = (world) => recommender(NO_NOISE).recommend({
+    userId: 'me', events: [evt('e-a'), evt('e-z')], nowIso: NOW, world, presence: new Map(),
+  });
+  assert.deepEqual(await run(undefined), ['e-z', 'e-a'], 'the edge lifts it without a block');
+  assert.deepEqual(await run(worldOf({ blockedBy: ['bea'] })), ['e-a', 'e-z']);
+});
