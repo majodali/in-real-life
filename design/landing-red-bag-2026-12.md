@@ -10,7 +10,8 @@ Pictures of the finished design, in its last state:
 `landing-red-bag-2026-12/desktop.webp` (1440 wide, reduced) and
 `landing-red-bag-2026-12/phone.webp` (390 wide). The working,
 clickable version is on the founder's private design canvas. The build
-is planned in `../docs/plans/landing-red-bag.md`.
+is planned in `../docs/plans/landing-red-bag.md`, and the page is on
+trial in `../src/landing-test/`. §6 lists what the build changed.
 
 ## 1. The idea
 
@@ -66,7 +67,7 @@ Measured on the design at 390 × 844 and 1440 × 900, with the method in
 | G8 accessibility | **partly** | One `h1`, all landmarks, alt text on every photograph, no control under 44px, and reduced motion goes straight to the last picture. Contrast passes except the amber dots of the wordmark, a known exception. **There is no skip link yet**, and the live page has one. |
 | G9 performance | **holds against the revised budget** | See §5. Fails the old 100 KB budget, which no photo-led page can meet. |
 
-Both "partly" lines are fixed in the build (plan, chunk 2).
+Both "partly" lines are fixed in the build (§6).
 
 **One claim was wrong and is corrected.** The drawing first said "no
 popularity count". The app's event cards do show how many people are
@@ -104,8 +105,10 @@ adults.
 
 ## 4. The photographs
 
-Preview files, cropped to 3:2 and toned to sit with Morning Linen, are
-in the design. **Production needs the originals.**
+The page serves files cropped to 3:2 and toned to sit with Morning
+Linen, written by `infrastructure/scripts/landing-photos.py`. The nine
+marked "founder downloads" are made from preview-size files today.
+**Production needs the originals**, in `src/landing-test/images/`.
 
 | used for | source and reference | credit | terms | original |
 |---|---|---|---|---|
@@ -115,8 +118,8 @@ in the design. **Production needs the originals.**
 | Tue | Age Without Limits library, 1853 | none given | CC0 | founder downloads |
 | Wed | same, 541 | Peter Kindersley | CC0 | founder downloads |
 | Thu | same, 2276 | David Tett | CC0 | founder downloads |
-| Fri | Disabled And Here, "deckcupcakeparty" | Disabled And Here | CC BY 4.0 | open download |
-| Sat | Disabled And Here, "coffeechat" | Disabled And Here | CC BY 4.0 | open download |
+| Fri | Disabled And Here, "deckcupcakeparty" | Disabled And Here | CC BY 4.0 | in place, 2026-12-30 |
+| Sat | Disabled And Here, "coffeechat" | Disabled And Here | CC BY 4.0 | in place, 2026-12-30 |
 | Sun | Age Without Limits library, 421 | Peter Kindersley | CC0 | founder downloads |
 | Show up | same, 412 | Peter Kindersley | CC0 | founder downloads |
 | Closing | same, 504 | Peter Kindersley | CC0 | founder downloads |
@@ -143,12 +146,32 @@ in the design. **Production needs the originals.**
 
 ## 5. Weight
 
-| | budget (`design-spec.md` §9) | design as drawn |
+| | budget (`design-spec.md` §9) | as built, 2026-12-30 |
 |---|---|---|
-| Photographs, all eleven | ≤ 700 KB | 794 KB as preview files; 634 KB re-saved at quality 72 |
-| The two opening photographs | inside the 250 KB first screen | 119 KB, or 92 KB re-saved |
-| Markup, styles, script | ≤ 100 KB | 14 KB compressed, before fonts |
+| Photographs, all eleven | ≤ 700 KB | 619 KB |
+| First screen: the two opening photographs and all the code | ≤ 250 KB | about 135 KB |
+| Markup, styles, script, compressed | ≤ 100 KB | about 45 KB, 18 of it the site's shared stylesheet |
 
-The last line is not the landed number: the design carries its own
-styles, and the site's shared stylesheet is already past its ceiling.
-The plan's chunk 2 deals with that.
+Before fonts, as the budget says. `src/landing-test/landing.test.mjs`
+fails if any limit is passed. A sharper second size for all eleven
+photographs would break the first limit, so only the opening two get
+one, once their originals arrive.
+
+## 6. What the build changed
+
+The page keeps the design. These are the differences:
+
+- **The red bag stays in view on a phone.** The event card covered up
+  to half of it. The card now sits lower.
+- **All seven days are written out without JavaScript.** The design
+  needed it to show more than one.
+- **A skip link, and a shorter notice line**: the two "partly" lines in
+  §2.
+- **Keyboard focus is kept** when "I'll be there" or a day is chosen.
+- **With reduced motion the story's button reads "Next picture"**, since
+  nothing plays.
+- **"Nothing for sale" is back** in "Who runs it", because the page now
+  uses the live page's own sentence.
+- **The CC BY and OpenStreetMap credits link to their licenses.**
+- **Lantern, Grove and Pebble** draw the page in their own colors. The
+  design was drawn in Morning Linen only.

@@ -113,7 +113,7 @@ node infrastructure/scripts/render-copy.mjs src/index.html --out src/index.local
 # Backend unit tests (lambda/api, scripts/, test/helpers/)
 cd infrastructure && npm install && npm test
 
-# Frontend unit tests (every src/js/**/*.test.mjs; CI runs the same)
+# Frontend unit tests (every *.test.mjs in src/js and src/landing-test; CI runs the same)
 cd src && npm test
 
 # Functional tests against the deployed test stack

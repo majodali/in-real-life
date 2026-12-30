@@ -217,7 +217,8 @@ export class IrlStack extends cdk.Stack {
           // copy/active.js likewise: inject-config.mjs writes them for the
           // review variant a workshop deploy names (§5).
           exclude: [
-            'app.html', 'index.html', 'terms.html', 'copy-review.html', 'copy/active.js',
+            'app.html', 'index.html', 'landing-test/index.html', 'terms.html', 'copy-review.html', 'copy/active.js',
+            'landing-test/images', // originals: input to landing-photos.py, never served
             'js/config.js', '**/*.test.mjs',
           ],
         })],

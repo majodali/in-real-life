@@ -92,7 +92,7 @@ test('the real terms page renders completely, its version from agreement.js', ()
 
 test('no static page carries its words in markup: every text node and labeled attribute is keyed', () => {
   // The wordmark (in·real·life, split by its dots) is a mark, not copy.
-  for (const page of ['index.html', 'terms.html']) {
+  for (const page of ['index.html', 'landing-test/index.html', 'terms.html']) {
     const source = readFileSync(join(repo, 'src', page), 'utf-8')
       .replace(/<script[\s\S]*?<\/script>/g, '')
       .replace(/<!--[\s\S]*?-->/g, '');

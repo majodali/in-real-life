@@ -9,18 +9,19 @@ note is the map.
 ## Frontend — `src/`
 
 Plain HTML/CSS/JS, ES modules, no build step. The deploy substitutes
-the `__IRL_*__` placeholders into the three pages that carry them.
+the `__IRL_*__` placeholders into the pages that carry them.
 
 | Path | What it is |
 |---|---|
 | `index.html` | Public landing page — Direction D (U12): notice bar, invitation, at-a-glance card, example week of ideas, principles, sign-up/sign-in. Styles: `css/styles.css` → Public pages (`html.lp`, `lp-` classes) |
+| `landing-test/` | The red bag landing page (U14), on trial beside the live one at `/landing-test/index.html`: `index.html`, `landing.css` (`rb-` classes; the rest is shared with the public pages), `landing.js`, `story.js` (the opening sequence, no DOM), `photos/` (what it serves), `images/` (originals, never deployed; its README lists them). Plan: `plans/landing-red-bag.md` |
 | `terms.html` | User agreement, versioned (`event-sourcing.md` → agreement versioning); shares the landing's public-page components |
 | `app.html` | The app shell: one `<div class="screen">` per screen, plus the runtime config block |
 | `taglines.html` | Tagline review page (workshop tool) |
 | `copy-review.html` | Copy review page: each variant's reworded keys beside the base (workshop stacks only; `page-copy.md` §5) |
 | `copy/variants/` | Review variants: overlays of only the keys they reword, registered in `index.js` (`page-copy.md` §5) |
 | `copy/active.js` | The variant this deploy layers over the base; committed as none, written by `inject-config.mjs --copy-variant` |
-| `copy/<locale>/` | Member-facing copy bundles (`page-copy.md`, T12): `locale.js` declares the locale and date formats; `index.js` merges one file per surface into the base bundle — `site.js` (the public pages' shared header and footer), `landing.js`, `terms.js`, `taglines.js`, `common.js` (words several screens share), `errors.js`, then one per screen family (`auth.js`, `interview.js`, `onboarding.js`, `feed.js`, `event.js`, `propose.js`, `edit.js`, `profile.js`, `menu.js`); keys prefixed with the surface |
+| `copy/<locale>/` | Member-facing copy bundles (`page-copy.md`, T12): `locale.js` declares the locale and date formats; `index.js` merges one file per surface into the base bundle — `site.js` (the public pages' shared header and footer), `landing.js`, `redbag.js` (the trial landing page), `terms.js`, `taglines.js`, `common.js` (words several screens share), `errors.js`, then one per screen family (`auth.js`, `interview.js`, `onboarding.js`, `feed.js`, `event.js`, `propose.js`, `edit.js`, `profile.js`, `menu.js`); keys prefixed with the surface |
 | `css/styles.css` | All styles: base (phone), the `data-theme` layers (`ui-themes.md`), and the responsive layer at the end (`design-spec.md` §4) |
 | `manifest.json` | Web app manifest — installability (`design-spec.md` §5) |
 | `sw.js` | Service worker: app shell only, never API responses; pages and code network-first, the cache only offline (T11) |
@@ -66,7 +67,7 @@ operator (`admin`, `seed-handlers`).
 | `lambda/api/safety/` | Protective blocks (prototype, off production): who is absent from whose world, the guard on event routes, the member's own block routes |
 | `lambda/api/stream-projector.mjs` + `projector/` | Async user-model projector. **The entry file must not be named `projector.mjs`** — the sibling directory shadows it in the runtime's extensionless resolution (T9) |
 | `lambda/feedback/index.mjs` | Feedback Lambda (S3 writer) |
-| `scripts/` | `inject-config.mjs` (copy + substitution → dist → S3 sync → register views), `render-copy.mjs` (fills the static pages' copy; also the local preview), `copy-variants.mjs` (checks review variants; `--copy-variant` deploys one), `deploy-step.mjs` (runs the upload and invalidation; a failure stops the deploy, naming where), `render-registers.mjs` (K-009 views + advisor packs), `seed-events.mjs`, `purge-pii-aggregates.mjs` |
+| `scripts/` | `inject-config.mjs` (copy + substitution → dist → S3 sync → register views), `render-copy.mjs` (fills the static pages' copy; also the local preview), `copy-variants.mjs` (checks review variants; `--copy-variant` deploys one), `landing-photos.py` (crops, tones and sizes the landing photographs; run by hand, needs Pillow and numpy), `deploy-step.mjs` (runs the upload and invalidation; a failure stops the deploy, naming where), `render-registers.mjs` (K-009 views + advisor packs), `seed-events.mjs`, `purge-pii-aggregates.mjs` |
 | `test/functional/` | End-to-end tests against the deployed `IrlStackTest`, incl. the replay proof |
 | `test/helpers/` | CDK-output config, Cognito auth, cleanup, workshop time, region resolution (T10) |
 
@@ -75,7 +76,7 @@ operator (`admin`, `seed-handlers`).
 | Rung | Command | Covers |
 |---|---|---|
 | Backend + script units | `npm test` in `infrastructure/` | `lambda/api`, `scripts/`, `test/helpers/` — co-located `*.test.mjs` |
-| Frontend units | `npm test` in `src/` (CI runs the same) | Every `src/js/**/*.test.mjs`: the screen handlers, the client modules, the copy engine and bundles, the error mapping, the service worker |
+| Frontend units | `npm test` in `src/` (CI runs the same) | Every `*.test.mjs` in `src/js/` and `src/landing-test/`: the trial landing page's budget and story, the screen handlers, the client modules, the copy engine and bundles, the error mapping, the service worker |
 | Functional | `npm run test:functional` in `infrastructure/` | The deployed test stack; needs `AWS_PROFILE` + `AWS_REGION` (see CLAUDE.md) |
 
 ## Screens and routes

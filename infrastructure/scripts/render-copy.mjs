@@ -43,13 +43,18 @@ export function baseCopy(variant = {}) {
 
 // What every static page's copy may draw on besides its own words:
 // values the code owns, and the wrappers for marked spans that are not
-// the engine's defaults.
+// the engine's defaults. Addresses belong here: a bundle holds words.
+const link = (href) => (inner) => `<a href="${href}">${inner}</a>`;
 export const PAGE_PARAMS = {
   // The terms page shows the version a member accepts (agreement.js), so
   // the two cannot disagree.
   termsVersion: AGREEMENT_VERSION,
   termsUpdated: baseCopy().date(AGREEMENT_LAST_UPDATED, 'agreementDate'),
   mail: (address) => `<a href="mailto:${address.replace(/"/g, '&quot;')}">${address}</a>`,
+  // Credits the photographs' and the map's licenses ask for (U15).
+  disabledAndHere: link('https://affecttheverb.com/disabledandhere/'),
+  ccBy: link('https://creativecommons.org/licenses/by/4.0/'),
+  osm: link('https://www.openstreetmap.org/copyright'),
 };
 
 // The renderer writes the quotes itself, always double, so an attribute

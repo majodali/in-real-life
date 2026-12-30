@@ -40,7 +40,7 @@ function keysUsed() {
       if (!FILE.test(m[2])) add(m[2], f);
     }
   }
-  for (const f of readdirSync(SRC).filter((n) => n.endsWith('.html'))) {
+  for (const f of [...readdirSync(SRC).filter((n) => n.endsWith('.html')), join('landing-test', 'index.html')]) {
     for (const m of readFileSync(join(SRC, f), 'utf-8').matchAll(/data-copy(?:-[a-z-]+)?="([^"]+)"/g)) add(m[1], f);
   }
   return used;

@@ -10,3 +10,4 @@ dist/
 # Local-only previews: app.html with real config values, and the public
 # pages with their copy rendered (render-copy.mjs)
 src/*.local.html
+src/landing-test/*.local.html

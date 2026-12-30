@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const src = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PAGES = ['index.html', 'app.html', 'terms.html', 'taglines.html'];
+const PAGES = ['index.html', 'landing-test/index.html', 'app.html', 'terms.html', 'taglines.html'];
 const page = (name) => readFileSync(join(src, name), 'utf-8');
 
 test('no page disables pinch-zoom (WCAG 1.4.4; spec §8)', () => {
@@ -22,7 +22,7 @@ test('no page disables pinch-zoom (WCAG 1.4.4; spec §8)', () => {
 test('every page links the manifest and the iOS icon (spec §5)', () => {
   for (const name of PAGES) {
     const html = page(name);
-    assert.match(html, /rel="manifest" href="manifest\.json"/, `${name} has no manifest link`);
+    assert.match(html, /rel="manifest" href="(\.\.\/)?manifest\.json"/, `${name} has no manifest link`);
     assert.match(html, /rel="apple-touch-icon"/, `${name} has no apple-touch-icon`);
     assert.match(html, /name="theme-color"/, `${name} has no theme-color`);
   }

@@ -22,6 +22,7 @@ src/copy/en-US/index.js     the surfaces, merged into one base bundle
 src/copy/en-US/locale.js    the locale and its named date formats
 src/copy/en-US/site.js      'site.footer.line': 'in·real·life is community-driven…'
 src/copy/en-US/landing.js   'landing.hero.headline': "You're invited…"
+src/copy/en-US/redbag.js    'redbag.absent.title': 'The faces are at the meetup.'
 src/copy/en-US/terms.js     'terms.who.p1': 'in·real·life is for adults…'
 src/copy/en-US/taglines.js  'taglines.onlyConnect': 'Only connect.'
 src/copy/en-US/common.js    'common.back': '← Back' — words several screens share
@@ -160,8 +161,8 @@ either way.
 
 **`cdk deploy` no longer uploads these pages.** CDK's site upload
 (`irl-stack.ts` → `DeploySite`) already excluded `app.html` because
-`inject-config.mjs` owns it; `index.html` and `terms.html` now join
-it. Otherwise a deploy that stopped after `cdk deploy` — as one did on
+`inject-config.mjs` owns it; `index.html`, `terms.html` and the trial
+landing page (`landing-test/index.html`) now join it. Otherwise a deploy that stopped after `cdk deploy` — as one did on
 2026-10-25 — would leave a landing page with an empty headline live.
 
 **Local preview** renders a gitignored copy:

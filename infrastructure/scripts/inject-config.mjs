@@ -136,11 +136,13 @@ if (variantName) {
 // public pages carry only the workshop flag (they offer the design
 // switcher on workshop stacks — docs/ui-themes.md) and name their copy
 // by key, filled here from the bundle (docs/page-copy.md), with the
-// variant's keys over it. The copy review page is a workshop tool. CDK's
+// variant's keys over it. landing-test/ is the red bag landing page on
+// trial beside the live one (U14). The copy review page is a workshop
+// tool. CDK's
 // own site upload excludes all of them, and copy/active.js
 // (irl-stack.ts → DeploySite), so a half-finished deploy can never
 // publish one unfilled or mismatched.
-const PAGES = ['app.html', 'index.html', 'terms.html', 'copy-review.html'];
+const PAGES = ['app.html', 'index.html', 'landing-test/index.html', 'terms.html', 'copy-review.html'];
 const copy = baseCopy(variant);
 
 function substitute(name) {
@@ -169,6 +171,10 @@ for (const name of PAGES) {
 // ships as "none"); production never carries the review page.
 if (variantName) writeFileSync(join(distDir, 'copy', 'active.js'), activeModule(variantName));
 if (!workshop) rmSync(join(distDir, 'copy-review.html'));
+
+// The landing photographs' originals: megabytes each, and only the input
+// to landing-photos.py. The page serves landing-test/photos/.
+rmSync(join(distDir, 'landing-test', 'images'), { recursive: true, force: true });
 
 // Drop the colocated test files; they're not part of the runtime bundle.
 for (const f of walk(distDir)) {

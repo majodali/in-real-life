@@ -307,7 +307,8 @@ WCAG 2.2 AA is the target. Concretely, and checked per direction:
   longer. Each plays once and never loops. One that runs past five
   seconds has a visible pause control. None says anything the text
   beside it does not, and under reduced motion each goes straight to
-  its last picture. Everything else keeps the 150–200ms rule.)*
+  its last picture. Everything else keeps the 150–200ms rule. The
+  founder confirmed the exception the same day.)*
 - Real landmarks and headings (`<main>`, `<nav>`, one `<h1>`); every
   control has an accessible name; state is not conveyed by color
   alone.
@@ -331,7 +332,9 @@ No build step, so the budget is about restraint, not tooling.
   *(Revised 2026-12-30 with U14; was ≤ 100 KB in all, with no images.
   A photo-led page cannot meet that. The founder accepted the new
   weight, to be revisited if it causes trouble in use.)*
-- **CSS**: `styles.css` is 69 KB raw / ~12 KB gzipped today. Ceiling:
+- **CSS**: `styles.css` is 91 KB raw / ~18 KB gzipped (2026-12-30),
+  just past its ceiling; replacing Direction D's landing styles brings
+  it back under (`plans/landing-red-bag.md`, chunk 3). Ceiling:
   ~90 KB raw. Theme layers count against it, which is a reason not to
   keep every direction as a shipped theme forever.
 - **Fonts**: at most two families in the default theme, `display:
@@ -345,7 +348,8 @@ No build step, so the budget is about restraint, not tooling.
 - **Images**: every image carries explicit dimensions, lazy loading
   below the fold, and a stated weight inside the page budget. The live
   page (Direction D) has none; the red bag page (U14) states its
-  weights in `design/landing-red-bag-2026-12.md`.
+  weights in `design/landing-red-bag-2026-12.md`, and
+  `src/landing-test/landing.test.mjs` fails if it passes a limit.
 
 ## 10. Open questions and watch
 

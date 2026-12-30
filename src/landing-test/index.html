@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" class="lp" data-theme="morning-linen">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" data-copy-content="landing.meta.description">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="manifest" href="../manifest.json">
+<meta name="theme-color" content="#f8f3e9">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="landing.css">
+<title data-copy="landing.meta.title"></title>
+
+<!--
+  The red bag landing page (U14), on trial beside the live one: it ships
+  with every deploy and is served at /landing-test/index.html. Nothing on
+  the site links to it and search engines are asked to skip it, so
+  ../index.html stays the landing page until this one replaces it.
+  Reasoning: design/landing-red-bag-2026-12.md. Build order:
+  docs/plans/landing-red-bag.md.
+
+  The header, notice bar, buttons and footer are the public pages' own
+  (css/styles.css, "Public pages"); landing.css holds only what this page
+  adds, with rb- classes. The words are in src/copy/en-US/ (redbag.js,
+  plus landing.js and event.js where the sentence is theirs) and are
+  filled in at deploy (infrastructure/scripts/render-copy.mjs).
+
+  Every word and link works without JavaScript: all seven days are shown,
+  the story rests on its last picture, and the controls that need
+  JavaScript (rb-script) are not drawn. `rb-js` on <html> turns the
+  scripted layout on before the first paint; rbPlain() turns it off again
+  if landing.js cannot load.
+-->
+<script>
+  window.__IRL_CONFIG__ = { workshopMode: '__IRL_WORKSHOP_MODE__' === 'true' };
+  document.documentElement.classList.add('rb-js');
+  function rbPlain() {
+    document.documentElement.classList.remove('rb-js');
+    document.getElementById('story').dataset.step = '2';
+  }
+</script>
+<script type="module">
+  import { initTheme } from '../js/theme.js';
+  initTheme();
+</script>
+<script type="module" src="landing.js" onerror="rbPlain()"></script>
+</head>
+<body>
+<a class="lp-skip" href="#main" data-copy="site.skip"></a>
+
+<aside class="lp-notice-bar" data-copy-aria-label="landing.notice.label">
+  <div class="lp-wrap">
+    <span class="lp-notice-label" data-copy="landing.notice.tag"></span>
+    <p data-copy="landing.notice.body"></p>
+  </div>
+</aside>
+
+<header class="lp-wrap lp-top">
+  <a class="lp-wordmark" href="index.html" data-copy-aria-label="site.wordmark.label">in<span>·</span>real<span>·</span>life</a>
+  <nav class="lp-nav" data-copy-aria-label="landing.nav.label">
+    <a class="lp-anchor" href="#week" data-copy="landing.nav.week"></a>
+    <a class="lp-anchor" href="#absent" data-copy="landing.nav.absent"></a>
+    <a class="lp-anchor" href="#how" data-copy="landing.nav.how"></a>
+    <a class="lp-signin" href="../app.html#signin" data-auth="signin" data-copy="site.signin"></a>
+  </nav>
+</header>
+
+<main id="main" class="rb-main">
+
+  <section class="lp-wrap rb-hero" aria-labelledby="h1">
+    <div class="rb-hero-words">
+      <h1 id="h1" data-copy="landing.hero.headline"></h1>
+      <p class="rb-lede" data-copy="redbag.hero.lede"></p>
+      <div class="rb-cta">
+        <a class="lp-btn" href="../app.html#location" data-auth="signup" data-copy="landing.cta.accept"></a>
+        <a class="lp-quiet" href="../app.html#signin" data-auth="signin" data-copy="landing.cta.signin"></a>
+      </div>
+    </div>
+
+    <!-- The story. data-step is the picture on show: 0 the card over a
+         blurred photograph, 1 the red bag, 2 the hello. landing.js moves
+         it; the inline script below sets the first picture before paint,
+         so nobody sees the ending first. -->
+    <div class="rb-story" id="story" data-step="2">
+      <div class="rb-scene-wrap">
+        <div class="rb-stage">
+          <div class="rb-frame rb-bag">
+            <img src="photos/bag-900.webp" data-copy-alt="redbag.story.bag.alt" fetchpriority="high" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:65.5%;--y:72.5%;--w:21%;--h:27%"><path pathLength="1" stroke-width="2.6" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <div class="rb-frame rb-hello"><img src="photos/hello-900.webp" data-copy-alt="redbag.story.hello.alt" width="900" height="600"></div>
+          <div class="rb-veil"></div>
+        </div>
+        <div class="rb-ticket">
+          <p class="rb-kick rb-ticket-top"><span data-copy="redbag.card.when"></span><span class="rb-example" data-copy="redbag.card.flag"></span></p>
+          <p class="rb-card-title" data-copy="redbag.card.title"></p>
+          <div class="rb-more"><div>
+            <p class="rb-meta" data-copy="redbag.card.where"></p>
+            <p class="rb-meta" data-copy="redbag.card.host"></p>
+          </div></div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.card.look"></span></p>
+          <p class="rb-yes" data-copy="event.action.youreConfirmed"></p>
+          <div class="rb-more rb-script"><div><button type="button" class="rb-confirm" id="storyConfirm" data-copy="event.action.confirm"></button></div></div>
+        </div>
+        <button type="button" class="rb-play rb-script" id="storyToggle" data-label="again">
+          <svg class="rb-icon-pause" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
+          <svg class="rb-icon-play" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>
+          <span data-for="pause" data-copy="redbag.story.pause"></span>
+          <span data-for="play" data-copy="redbag.story.play"></span>
+          <span data-for="again" data-copy="redbag.story.again"></span>
+          <span data-for="next" data-copy="redbag.story.next"></span>
+        </button>
+      </div>
+      <!-- landing.js turns each beat into a button that shows its picture. -->
+      <ol class="rb-beats" data-copy-aria-label="redbag.story.beatsLabel">
+        <li><div class="rb-beat"><b data-copy="redbag.story.come.title"></b><span data-copy="redbag.story.come.body"></span></div></li>
+        <li><div class="rb-beat"><b data-copy="redbag.story.look.title"></b><span data-copy="redbag.story.look.body"></span></div></li>
+        <li><div class="rb-beat"><b data-copy="redbag.story.hello.title"></b><span data-copy="redbag.story.hello.body"></span></div></li>
+      </ol>
+    </div>
+    <script>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.getElementById('story').dataset.step = '0';
+    </script>
+  </section>
+
+  <section class="lp-wrap" aria-labelledby="h-glance">
+    <h2 class="rb-sr" id="h-glance" data-copy="landing.glance.title"></h2>
+    <dl class="rb-glance">
+      <div>
+        <dt class="rb-kick" data-copy="landing.glance.what.term"></dt>
+        <dd data-copy="landing.glance.what.def"></dd>
+      </div>
+      <div>
+        <dt class="rb-kick" data-copy="landing.glance.who.term"></dt>
+        <dd data-copy="landing.glance.who.def"></dd>
+      </div>
+      <div>
+        <dt class="rb-kick" data-copy="landing.glance.runs.term"></dt>
+        <dd data-copy="landing.glance.runs.def"></dd>
+      </div>
+      <div>
+        <dt class="rb-kick" data-copy="landing.glance.where.term"></dt>
+        <dd data-copy="landing.glance.where.def"></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="lp-wrap rb-section" id="week" aria-labelledby="h-week">
+    <p class="rb-tagline"><span id="taglineText" data-copy="landing.tagline.fallback"></span><span class="rb-tagline-by" id="taglineBy"></span></p>
+    <div class="rb-week-head">
+      <h2 class="rb-h2" id="h-week" data-copy="landing.week.title"></h2>
+      <span class="lp-flag" data-copy="landing.week.flag"></span>
+    </div>
+    <p class="rb-lead" data-copy="redbag.week.note"></p>
+
+    <div class="rb-chips rb-script" role="group" data-copy-aria-label="redbag.week.choose">
+      <button type="button" class="rb-chip" data-day="mon" aria-labelledby="day-mon" aria-pressed="false" data-copy="redbag.week.mon.short"></button>
+      <button type="button" class="rb-chip" data-day="tue" aria-labelledby="day-tue" aria-pressed="true" data-copy="redbag.week.tue.short"></button>
+      <button type="button" class="rb-chip" data-day="wed" aria-labelledby="day-wed" aria-pressed="false" data-copy="redbag.week.wed.short"></button>
+      <button type="button" class="rb-chip" data-day="thu" aria-labelledby="day-thu" aria-pressed="false" data-copy="redbag.week.thu.short"></button>
+      <button type="button" class="rb-chip" data-day="fri" aria-labelledby="day-fri" aria-pressed="false" data-copy="redbag.week.fri.short"></button>
+      <button type="button" class="rb-chip" data-day="sat" aria-labelledby="day-sat" aria-pressed="false" data-copy="redbag.week.sat.short"></button>
+      <button type="button" class="rb-chip" data-day="sun" aria-labelledby="day-sun" aria-pressed="false" data-copy="redbag.week.sun.short"></button>
+    </div>
+    <ol class="rb-week" data-copy-aria-label="landing.week.listLabel">
+
+      <li class="rb-day" data-day="mon" style="--c:0.4;--p:0.5">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/hikers-900.webp" data-copy-alt="redbag.week.mon.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:38.5%;--y:72%;--w:34%;--h:58%"><path pathLength="1" stroke-width="1.8" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="mon" aria-labelledby="day-mon title-mon" aria-pressed="false"><b class="rb-tab-name" data-copy="redbag.week.mon.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="mon">
+          <p><span class="rb-kick" id="day-mon" data-copy="landing.week.mon"></span><time datetime="18:30" data-copy="redbag.week.mon.when"></time></p>
+          <div>
+            <h3 id="title-mon" data-copy="redbag.week.mon.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.mon.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.mon.look"></span></p>
+        </div>
+      </li>
+
+      <li class="rb-day is-on" data-day="tue" style="--c:0.82;--p:0.6">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/coffee-900.webp" data-copy-alt="redbag.week.tue.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:79%;--y:61%;--w:36%;--h:52%"><path pathLength="1" stroke-width="1.7" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="tue" aria-labelledby="day-tue title-tue" aria-pressed="true"><b class="rb-tab-name" data-copy="redbag.week.tue.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="tue">
+          <p><span class="rb-kick" id="day-tue" data-copy="landing.week.tue"></span><time datetime="07:30" data-copy="redbag.week.tue.when"></time></p>
+          <div>
+            <h3 id="title-tue" data-copy="redbag.week.tue.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.tue.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.tue.look"></span></p>
+        </div>
+      </li>
+
+      <li class="rb-day" data-day="wed" style="--c:0.62;--p:0.61">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/talk-900.webp" data-copy-alt="redbag.week.wed.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:91.5%;--y:71%;--w:19%;--h:25%"><path pathLength="1" stroke-width="2.6" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="wed" aria-labelledby="day-wed title-wed" aria-pressed="false"><b class="rb-tab-name" data-copy="redbag.week.wed.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="wed">
+          <p><span class="rb-kick" id="day-wed" data-copy="landing.week.wed"></span><time datetime="12:15" data-copy="redbag.week.wed.when"></time></p>
+          <div>
+            <h3 id="title-wed" data-copy="redbag.week.wed.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.wed.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.wed.look"></span></p>
+        </div>
+      </li>
+
+      <li class="rb-day" data-day="thu" style="--c:0.52;--p:0.5">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/garden-900.webp" data-copy-alt="redbag.week.thu.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:33.5%;--y:85.5%;--w:16%;--h:21%"><path pathLength="1" stroke-width="2.8" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="thu" aria-labelledby="day-thu title-thu" aria-pressed="false"><b class="rb-tab-name" data-copy="redbag.week.thu.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="thu">
+          <p><span class="rb-kick" id="day-thu" data-copy="landing.week.thu"></span><time datetime="17:00" data-copy="redbag.week.thu.when"></time></p>
+          <div>
+            <h3 id="title-thu" data-copy="redbag.week.thu.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.thu.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.thu.look"></span></p>
+        </div>
+      </li>
+
+      <li class="rb-day" data-day="fri" style="--c:0.5;--p:0.56">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/dessert-900.webp" data-copy-alt="redbag.week.fri.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:68.5%;--y:76%;--w:24%;--h:24%"><path pathLength="1" stroke-width="2.4" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="fri" aria-labelledby="day-fri title-fri" aria-pressed="false"><b class="rb-tab-name" data-copy="redbag.week.fri.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="fri">
+          <p><span class="rb-kick" id="day-fri" data-copy="landing.week.fri"></span><time datetime="17:30" data-copy="redbag.week.fri.when"></time></p>
+          <div>
+            <h3 id="title-fri" data-copy="redbag.week.fri.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.fri.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.fri.look"></span></p>
+        </div>
+      </li>
+
+      <li class="rb-day" data-day="sat" style="--c:0.5;--p:0.4">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/friends-900.webp" data-copy-alt="redbag.week.sat.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:35.8%;--y:10%;--w:12%;--h:18%"><path pathLength="1" stroke-width="3" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="sat" aria-labelledby="day-sat title-sat" aria-pressed="false"><b class="rb-tab-name" data-copy="redbag.week.sat.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="sat">
+          <p><span class="rb-kick" id="day-sat" data-copy="landing.week.sat"></span><time datetime="14:00" data-copy="redbag.week.sat.when"></time></p>
+          <div>
+            <h3 id="title-sat" data-copy="redbag.week.sat.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.sat.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.sat.look"></span></p>
+        </div>
+      </li>
+
+      <li class="rb-day" data-day="sun" style="--c:0.41;--p:0.5">
+        <div class="rb-shot">
+          <div class="rb-frame">
+            <img src="photos/run-900.webp" data-copy-alt="redbag.week.sun.alt" loading="lazy" width="900" height="600">
+            <svg class="rb-ring" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" style="--x:41%;--y:21.5%;--w:13%;--h:20%"><path pathLength="1" stroke-width="3" d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg>
+          </div>
+          <button type="button" class="rb-tab rb-script" data-day="sun" aria-labelledby="day-sun title-sun" aria-pressed="false"><b class="rb-tab-name" data-copy="redbag.week.sun.short"></b></button>
+        </div>
+        <div class="rb-detail" data-day="sun">
+          <p><span class="rb-kick" id="day-sun" data-copy="landing.week.sun"></span><time datetime="10:00" data-copy="redbag.week.sun.when"></time></p>
+          <div>
+            <h3 id="title-sun" data-copy="redbag.week.sun.title"></h3>
+            <p class="rb-meta" data-copy="redbag.week.sun.meta"></p>
+          </div>
+          <p class="rb-look"><svg class="rb-mini" viewBox="0 0 100 100" aria-hidden="true"><path d="M16 34C26 10 76 0 93 32c13 28-14 60-50 63C12 97-4 64 9 38 19 18 46 7 70 11"/></svg><span data-copy="redbag.week.sun.look"></span></p>
+        </div>
+      </li>
+
+    </ol>
+    <!-- With JavaScript the seven details above move in here, one shown. -->
+    <div class="rb-open rb-script" id="weekOpen" aria-live="polite"></div>
+  </section>
+
+  <section class="lp-wrap rb-section" id="absent" aria-labelledby="h-absent">
+    <div class="rb-absent">
+      <div>
+        <div class="rb-phone is-out" id="phone" role="img" data-copy-aria-label="redbag.absent.drawing.alt">
+          <div class="rb-phone-top">
+            <span class="rb-phone-mark">in<span>·</span>real<span>·</span>life</span>
+            <div class="rb-gap" data-gap="inbox"><div class="rb-junk"><svg viewBox="0 0 26 24"><path d="M3 3h20v14H11l-5 4v-4H3z"/></svg><b>23</b></div><span class="rb-tag" data-copy="redbag.absent.inbox.gone"></span></div>
+          </div>
+          <div class="rb-gap" data-gap="streak"><div class="rb-junk" data-copy="redbag.absent.streak.add"></div><span class="rb-tag" data-copy="redbag.absent.streak.gone"></span></div>
+          <div class="rb-phone-card">
+            <div class="rb-phone-title">
+              <div class="rb-gap" data-gap="face"><div class="rb-junk"><svg viewBox="0 0 68 68"><circle cx="34" cy="34" r="34"/><circle class="rb-skin" cx="34" cy="27" r="12"/><path class="rb-skin" d="M11 58c4-13 13-18 23-18s19 5 23 18a34 34 0 0 1-46 0z"/></svg></div><span class="rb-tag" data-copy="redbag.absent.face.gone"></span></div>
+              <div><p class="rb-kick" data-copy="redbag.card.when"></p><p class="rb-card-title" data-copy="redbag.card.title"></p></div>
+            </div>
+            <div>
+              <p class="rb-meta" data-copy="redbag.card.where"></p>
+              <p class="rb-meta" data-copy="redbag.card.host"></p>
+              <p class="rb-meta rb-strong" data-copy="redbag.card.look"></p>
+            </div>
+            <div class="rb-gap" data-gap="trending"><div class="rb-junk"><span data-copy="redbag.absent.trending.add"></span><b data-copy="redbag.absent.trending.rank"></b></div><span class="rb-tag" data-copy="redbag.absent.trending.gone"></span></div>
+            <span class="rb-confirm" data-copy="event.action.confirm"></span>
+          </div>
+          <div class="rb-gap" data-gap="ad"><div class="rb-junk"><span><span data-copy="redbag.absent.ad.add"></span><b data-copy="redbag.absent.ad.offer"></b></span><b class="rb-shop" data-copy="redbag.absent.ad.shop"></b></div><span class="rb-tag" data-copy="redbag.absent.ad.gone"></span></div>
+        </div>
+        <p class="rb-swap rb-script"><button type="button" id="phoneSwap" aria-controls="phone"><span data-for="out" data-copy="redbag.absent.putBack"></span><span data-for="in" data-copy="redbag.absent.takeOut"></span></button></p>
+      </div>
+      <div>
+        <h2 class="rb-h2" id="h-absent" data-copy="redbag.absent.title"></h2>
+        <p class="rb-lead" data-copy="redbag.absent.lead"></p>
+        <ul class="rb-pairs">
+          <li data-gap="face">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="10" r="5"/><path d="M4 25c1-7 5-9 10-9s9 2 10 9"/></svg>
+            <h3 data-copy="landing.absent.faces.title"></h3>
+            <p data-copy="redbag.absent.faces.body"></p>
+          </li>
+          <li data-gap="inbox">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 5h20v14H13l-5 4v-4H4z"/></svg>
+            <h3 data-copy="landing.absent.inbox.title"></h3>
+            <p data-copy="redbag.absent.inbox.body"></p>
+          </li>
+          <li data-gap="trending">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 24V15h4v9zM12 24V9h4v15zM19 24V4h4v20z"/></svg>
+            <h3 data-copy="landing.absent.popular.title"></h3>
+            <p data-copy="redbag.absent.popular.body"></p>
+          </li>
+          <li data-gap="streak">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 3c1 5 7 7 7 13a7 7 0 0 1-14 0c0-3 2-4 3-7 2 1 3 2 3 4 2-3 2-6 1-10z"/></svg>
+            <h3 data-copy="landing.absent.keepUp.title"></h3>
+            <p data-copy="redbag.absent.keepUp.body"></p>
+          </li>
+          <li data-gap="ad">
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 7h22v14H3zM8 17l2.5-6 2.5 6M17 11v6c4 0 4-6 0-6z"/></svg>
+            <h3 data-copy="landing.absent.ads.title"></h3>
+            <p data-copy="redbag.absent.ads.body"></p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-wrap rb-section" id="how" aria-labelledby="h-how">
+    <h2 class="rb-h2" id="h-how" data-copy="landing.how.title"></h2>
+    <p class="rb-lead" data-copy="landing.how.lead"></p>
+    <ol class="rb-steps">
+      <li>
+        <div class="rb-scene rb-scene-join" aria-hidden="true">
+          <div class="rb-paper">
+            <p class="rb-card-title" data-copy="redbag.how.join.question"></p>
+            <p class="rb-answer" data-copy="redbag.how.join.answer"></p>
+          </div>
+          <svg class="rb-stamp" viewBox="0 0 138 138"><defs><path id="arc" d="M69 69m-47 0a47 47 0 1 1 94 0a47 47 0 1 1 -94 0"/></defs><circle class="rb-stamp-edge" cx="69" cy="69" r="64"/><circle class="rb-stamp-core" cx="69" cy="69" r="39"/><text class="rb-stamp-rim"><textPath href="#arc"><tspan data-copy="redbag.how.join.stamp"></tspan></textPath></text><text class="rb-stamp-word" x="69" y="67" data-copy="redbag.how.join.lives"></text><text class="rb-stamp-word" x="69" y="87" data-copy="redbag.how.join.here"></text></svg>
+        </div>
+        <h3 data-copy="landing.how.join.title"></h3>
+        <p data-copy="landing.how.join.p1"></p>
+        <p data-copy="landing.how.join.p2"></p>
+      </li>
+      <li>
+        <div class="rb-scene rb-scene-pick" aria-hidden="true">
+          <div class="rb-stack">
+            <div class="rb-paper"><p class="rb-kick" data-copy="redbag.how.pick.before"></p><p class="rb-card-title" data-copy="redbag.week.tue.title"></p></div>
+            <div class="rb-paper rb-picked"><p class="rb-kick" data-copy="redbag.card.when"></p><p class="rb-card-title" data-copy="redbag.card.title"></p><p class="rb-yes" data-copy="event.action.youreConfirmed"></p></div>
+            <div class="rb-paper"><p class="rb-kick" data-copy="redbag.how.pick.after"></p><p class="rb-card-title" data-copy="redbag.week.thu.title"></p></div>
+          </div>
+        </div>
+        <h3 data-copy="landing.how.pick.title"></h3>
+        <p data-copy="landing.how.pick.p1"></p>
+      </li>
+      <li>
+        <div class="rb-scene">
+          <img src="photos/after-900.webp" data-copy-alt="redbag.how.show.alt" loading="lazy" width="900" height="600">
+          <div class="rb-again" aria-hidden="true"><span class="rb-card-title" data-copy="event.debrief.again"></span><span class="rb-picks"><span class="rb-pick" data-copy="event.debrief.againYes"></span><span class="rb-pick" data-copy="event.debrief.againMaybe"></span></span></div>
+        </div>
+        <h3 data-copy="landing.how.show.title"></h3>
+        <p data-copy="landing.how.show.p1"></p>
+        <p data-copy="landing.how.show.p2"></p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="lp-wrap rb-section" aria-labelledby="h-where">
+    <div class="rb-where" id="map">
+      <div class="rb-where-words">
+        <h2 class="rb-h2" id="h-where" data-copy="landing.where.title"></h2>
+        <p data-copy="landing.where.p1"></p>
+        <p data-copy="landing.where.p2"></p>
+      </div>
+      <!-- Island outline from OpenStreetMap, simplified; credited in the
+           footer. It marks where places are, never how far (U4). -->
+      <svg viewBox="0 0 1184 600" preserveAspectRatio="xMidYMid slice" role="img" data-copy-aria-label="redbag.where.map.alt">
+        <defs><path id="isle" d="M419.7 247.8L422.2 249.2L427.9 264.7L431.8 269.0L448.1 312.8L453.6 316.5L460.1 317.1L465.4 316.3L467.7 311.1L470.5 311.6L469.7 316.9L466.6 320.8L464.8 320.4L465.1 323.2L463.4 321.5L455.9 323.0L456.1 318.6L454.2 340.8L457.8 360.3L458.1 380.3L456.2 387.4L457.5 402.3L466.0 424.4L465.9 434.9L462.5 438.0L462.1 465.3L459.3 480.8L465.4 498.0L471.8 507.2L479.9 514.0L484.8 513.9L497.9 501.5L504.9 482.5L513.3 472.1L522.0 465.9L529.7 467.0L532.8 472.2L533.2 483.5L535.1 487.7L539.5 492.0L551.2 495.0L562.6 506.1L571.0 522.5L578.7 542.8L588.7 560.1L591.1 570.2L593.8 573.9L599.1 575.3L616.6 576.0L637.7 572.4L651.4 563.8L657.1 555.5L663.8 551.9L680.4 546.9L685.8 547.4L700.3 540.5L688.8 529.2L680.2 528.3L652.0 517.7L634.8 504.9L620.6 504.0L611.3 500.8L608.5 495.7L607.3 497.7L603.2 496.8L603.2 491.2L608.5 489.6L608.7 495.4L611.6 492.7L632.5 490.0L639.7 492.4L654.9 491.5L651.2 477.5L651.2 459.6L655.2 442.8L651.5 432.6L648.7 416.1L645.6 415.5L638.7 422.3L629.5 420.5L621.9 423.1L618.3 427.8L620.1 423.7L616.9 421.1L601.4 419.9L588.8 414.6L583.9 416.2L573.7 402.6L573.7 397.1L562.3 400.9L562.3 398.1L557.3 397.2L552.4 385.6L552.0 378.2L556.6 380.4L557.9 383.0L557.4 387.2L559.1 389.5L561.0 386.6L561.4 389.1L568.1 391.1L570.1 388.3L573.8 388.4L573.9 385.7L581.3 393.6L586.6 406.5L598.5 399.5L599.0 394.9L601.1 398.9L603.9 399.6L611.2 397.6L611.7 391.6L612.7 396.9L610.3 401.9L615.7 401.5L634.2 387.1L643.3 383.6L657.0 394.1L661.0 401.7L669.5 404.2L662.1 393.7L663.1 379.9L674.9 357.8L656.3 347.8L642.8 337.0L632.8 324.4L629.7 317.5L629.6 313.1L622.5 303.2L612.5 294.1L603.7 290.8L606.1 284.0L641.7 265.4L649.4 258.4L650.3 254.6L649.7 251.2L633.2 237.6L627.9 222.6L629.3 206.0L628.7 185.1L630.1 179.9L636.2 171.3L636.9 164.0L634.9 163.3L633.6 158.5L640.0 131.9L632.6 99.3L622.9 82.4L614.9 81.5L606.9 91.1L614.7 82.8L619.4 82.2L626.2 91.5L626.8 96.2L620.3 92.6L611.4 91.5L604.3 94.7L600.8 94.0L597.4 92.2L592.6 84.6L588.8 84.1L586.4 87.7L584.4 105.2L581.9 108.1L583.7 110.3L583.5 113.0L585.6 114.1L585.9 118.5L584.4 120.3L569.6 124.1L566.5 128.2L560.6 130.2L559.1 134.0L551.6 127.8L546.5 127.0L542.2 136.7L543.5 141.0L541.9 145.8L527.7 142.6L527.7 140.4L534.0 133.7L536.6 133.7L539.7 124.2L544.2 119.8L549.3 119.2L554.9 115.0L557.9 120.0L558.7 118.1L557.3 115.2L558.9 111.7L562.0 111.4L564.4 106.9L568.5 108.7L568.4 112.2L572.6 111.4L575.3 106.9L576.0 100.2L574.3 97.1L561.9 88.8L550.3 83.3L543.9 76.3L541.5 70.7L539.5 46.9L536.8 43.0L525.4 36.3L517.9 36.0L517.0 39.2L510.7 44.3L501.8 60.0L492.2 68.1L488.8 74.6L491.5 84.7L490.2 94.7L493.3 109.2L485.9 141.6L488.6 160.2L488.8 181.5L497.1 200.6L501.0 199.6L502.8 201.9L506.3 215.1L508.9 214.5L508.3 216.7L506.1 218.4L500.7 210.7L494.7 210.6L490.0 218.5L484.8 239.9L479.0 248.4L476.1 243.6L477.7 223.7L476.7 208.5L473.8 205.8L469.9 205.9L450.7 223.0L436.4 241.8L426.1 247.8Z"/></defs>
+        <g class="rb-shore" transform="translate(140 0)">
+          <use href="#isle" class="rb-depth-3"/><use href="#isle" class="rb-depth-3 rb-fill"/>
+          <use href="#isle" class="rb-depth-2"/><use href="#isle" class="rb-depth-2 rb-fill"/>
+          <use href="#isle" class="rb-depth-1"/><use href="#isle" class="rb-depth-1 rb-fill"/>
+          <use href="#isle" class="rb-land"/>
+        </g>
+        <path class="rb-route" d="M1187 474 C1060 462 930 440 850 416 C815 406 790 401 768 399"/>
+        <g class="rb-ferry"><g transform="translate(8 -15)"><path class="rb-hull" d="M-26 6h52l-6 10h-40z"/><path class="rb-deck" d="M-19-2h38v8h-38z"/><path class="rb-deck" d="M-10-9h20v7h-20z"/><path class="rb-ports" d="M-14 2h4M-6 2h4M2 2h4M10 2h4"/></g></g>
+        <g class="rb-pins"><circle cx="641" cy="282.6" r="6.5"/><circle cx="598" cy="249.5" r="6.5"/><circle cx="632" cy="412" r="6.5"/><circle cx="738" cy="351.6" r="6.5"/><circle cx="736" cy="398" r="6.5"/><circle cx="748" cy="396" r="6.5"/></g>
+        <g class="rb-places">
+          <path d="M588 249.5H545M631 282.6H545M622 412H556M748 351.6H862M756 392L862 372"/>
+          <text class="rb-end" x="538" y="254" data-copy="redbag.where.battlePoint"></text>
+          <text class="rb-end" x="538" y="287" data-copy="redbag.where.grandForest"></text>
+          <text class="rb-end" x="549" y="417" data-copy="redbag.where.gazzam"></text>
+          <text x="870" y="356" data-copy="redbag.where.library"></text>
+          <text x="870" y="377" data-copy="redbag.where.winslow"></text>
+          <text class="rb-end rb-boat" x="1150" y="508" data-copy="redbag.where.boat"></text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section class="lp-wrap rb-section rb-last" aria-labelledby="h-close">
+    <div class="rb-close">
+      <div class="rb-close-words">
+        <h2 id="h-close" data-copy="landing.close.title"></h2>
+        <p data-copy="landing.close.body"></p>
+        <div class="rb-cta">
+          <a class="lp-btn" href="../app.html#location" data-auth="signup" data-copy="landing.cta.accept"></a>
+          <a class="lp-quiet" href="../app.html#signin" data-auth="signin" data-copy="landing.cta.signin"></a>
+        </div>
+      </div>
+      <img src="photos/table-900.webp" data-copy-alt="redbag.close.alt" loading="lazy" width="900" height="600">
+    </div>
+  </section>
+
+</main>
+
+<footer class="lp-wrap rb-foot">
+  <div class="lp-foot">
+    <nav class="lp-foot-links" data-copy-aria-label="site.footer.label">
+      <a href="../terms.html" data-copy="site.footer.terms"></a>
+      <a href="../registers/index.html" data-copy="site.footer.decide"></a>
+    </nav>
+    <p data-copy="site.footer.line"></p>
+    <p class="rb-credits" data-copy="redbag.credits.photos"></p>
+    <p class="rb-credits" data-copy="redbag.credits.map"></p>
+  </div>
+</footer>
+
+</body>
+</html>

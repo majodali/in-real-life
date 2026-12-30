@@ -8,6 +8,7 @@
 import { locale, formats } from './locale.js';
 import site from './site.js';
 import landing from './landing.js';
+import redbag from './redbag.js';
 import terms from './terms.js';
 import common from './common.js';
 import errors from './errors.js';
@@ -24,7 +25,7 @@ import menu from './menu.js';
 import taglines from './taglines.js';
 
 export const SURFACES = {
-  site, landing, terms, taglines,
+  site, landing, redbag, terms, taglines,
   common, errors, auth, interview, onboarding, feed, event, propose, edit, profile, block, menu,
 };
 
