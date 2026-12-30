@@ -24,3 +24,7 @@ direction is chosen and folded in.
   `src/index.html` (2026-10-21). During the review they lived in
   `src/landing/` so they could be opened on a workshop stack; they are
   self-contained pages, so they still open directly in a browser.
+- `landing-red-bag-2026-12.md` — the photo-led direction the founder
+  picked on 2026-12-30 (U14, U15): the idea, a scorecard written after
+  the pick, who is in the photographs, their sources and credits, and
+  the page weight. Two pictures of it are in `landing-red-bag-2026-12/`.

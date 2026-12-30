@@ -302,7 +302,12 @@ WCAG 2.2 AA is the target. Concretely, and checked per direction:
   DOM order; no keyboard traps.
 - Touch targets ≥ 44×44 CSS px with adequate spacing.
 - `prefers-reduced-motion` respected; motion stays 150–200ms
-  ease-out and never conveys information alone.
+  ease-out and never conveys information alone. *(Revised 2026-12-30
+  with U14: the landing page may carry illustrated sequences that run
+  longer. Each plays once and never loops. One that runs past five
+  seconds has a visible pause control. None says anything the text
+  beside it does not, and under reduced motion each goes straight to
+  its last picture. Everything else keeps the 150–200ms rule.)*
 - Real landmarks and headings (`<main>`, `<nav>`, one `<h1>`); every
   control has an accessible name; state is not conveyed by color
   alone.
@@ -315,9 +320,17 @@ checked against it as they are drawn, not after.
 
 No build step, so the budget is about restraint, not tooling.
 
-- **Landing page**: ≤ 100 KB transferred before fonts; first
-  meaningful paint without waiting on JavaScript (the page is
-  already server-static — keep it that way).
+- **Landing page**: first meaningful paint without waiting on
+  JavaScript (the page is already server-static — keep it that way).
+  Two limits, both before fonts:
+  - **≤ 250 KB** transferred to show the first screen, photographs
+    included.
+  - **≤ 800 KB** for the whole page once every photograph has loaded:
+    photographs ≤ 700 KB, and markup, styles and script ≤ 100 KB.
+
+  *(Revised 2026-12-30 with U14; was ≤ 100 KB in all, with no images.
+  A photo-led page cannot meet that. The founder accepted the new
+  weight, to be revisited if it causes trouble in use.)*
 - **CSS**: `styles.css` is 69 KB raw / ~12 KB gzipped today. Ceiling:
   ~90 KB raw. Theme layers count against it, which is a reason not to
   keep every direction as a shipped theme forever.
@@ -329,9 +342,10 @@ No build step, so the budget is about restraint, not tooling.
   rotating tagline, and two layout measurements (the phone notice's
   height; whether the desktop introduction fits to pin). Every link and
   every word works without it.
-- **Images**: none in the current design. If a direction introduces
-  them, each must carry explicit dimensions, lazy loading below the
-  fold, and a stated weight inside the page budget.
+- **Images**: every image carries explicit dimensions, lazy loading
+  below the fold, and a stated weight inside the page budget. The live
+  page (Direction D) has none; the red bag page (U14) states its
+  weights in `design/landing-red-bag-2026-12.md`.
 
 ## 10. Open questions and watch
 

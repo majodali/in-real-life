@@ -74,7 +74,12 @@ Understanding of a person is **seeded** at onboarding and **grown** from what th
   method and the recommendation; §6 adds **Direction D**, merged after
   the October review (FB3–FB9). Brief:
   `../design/landing-brief-2026-09.md`. **Picked: D (U12), live in
-  production since 2026-10-25.**
+  production since 2026-10-25**, and superseded by U14 once that is
+  built.
+- `../design/landing-red-bag-2026-12.md` — **(decided: U14, U15)** the
+  photo-led landing page: the red bag story, the photographed example
+  week, the scorecard, who is pictured, photograph sources and credits,
+  page weight. Designed, not built: `plans/landing-red-bag.md`.
 
 **Trust & safety / operations (Group 4)**
 - `hosted-register-views.md` — **(decided: D69)** the public register views (K-009, the C3 gate): generated from the markdown registers on every deploy, latest snapshots only, open-risks verbatim; advisor-pack excerpts reuse the build (D66).
